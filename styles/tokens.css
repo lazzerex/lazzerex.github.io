@@ -1,0 +1,120 @@
+/* ==========================================================================
+   DESIGN TOKENS: Modern Systems & Editorial Craft (Midnight Slate + Cobalt)
+   Default: Midnight Slate Dark (#0B0D12) with Architectural Alabaster Light toggle.
+   Alternating editorial contrast bands preserve strong rhythm across both modes.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Default: Midnight Slate Dark */
+  --bg: #0b0d12;
+  --surface: #12161f;
+  --surface-raised: #191f2c;
+  --ink: #f3f5f8;
+  --muted: #98a2b3;
+  --line: rgba(243, 245, 248, 0.12);
+  --line-strong: rgba(243, 245, 248, 0.24);
+
+  /* One Deliberate Signature Accent: Modern Studio Cobalt */
+  --accent: #5b9bff;
+  --accent-hover: #7bb0ff;
+  --accent-ink: #081121;
+  --accent-soft: rgba(91, 155, 255, 0.14);
+
+  /* Functional Live-Deployment Signal (never decorative glow) */
+  --signal-live: #34d399;
+
+  /* Dedicated Contrasting Editorial Band (Alabaster in Dark Mode, Midnight Slate in Light Mode) */
+  --paper-bg: #f4f6fa;
+  --paper-surface: #e6ebf3;
+  --paper-ink: #0f172a;
+  --paper-muted: #475569;
+  --paper-line: rgba(15, 23, 42, 0.14);
+  --paper-line-strong: rgba(15, 23, 42, 0.28);
+  --paper-accent: #1d4ed8;
+  --paper-signal: #047857;
+  --paper-watermark: rgba(15, 23, 42, 0.055);
+
+  /* Dedicated Dark Stage (Hero & Systems Lab stay cinematically dark in both modes) */
+  --stage-bg: #0b0d12;
+  --stage-surface: #12161f;
+  --stage-surface-raised: #191f2c;
+  --stage-ink: #f3f5f8;
+  --stage-muted: #98a2b3;
+  --stage-line: rgba(243, 245, 248, 0.13);
+  --stage-line-strong: rgba(243, 245, 248, 0.26);
+  --stage-accent: #5b9bff;
+  --stage-signal: #34d399;
+
+  /* Frosted Header Glass (sticky header only) */
+  --header-glass: rgba(11, 13, 18, 0.8);
+
+  /* Selective Elevation Shadows (drawers, modals, and floating cards) */
+  --shadow-drawer: -18px 0 60px rgba(0, 0, 0, 0.56);
+  --shadow-backdrop: rgba(4, 7, 14, 0.72);
+  --shadow-fan: 0 24px 50px rgba(0, 0, 0, 0.52);
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+
+  /* Fluid Editorial Scale */
+  --text-display: clamp(2.85rem, 6.8vw, 6.2rem);
+  --text-h2: clamp(2rem, 4.2vw, 3.65rem);
+  --text-h3: clamp(1.25rem, 1.8vw, 1.65rem);
+  --text-body: clamp(0.98rem, 1.05vw, 1.0625rem);
+  --text-meta: 0.8125rem;
+
+  /* Border Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Layout & Spacing */
+  --container-max: 1400px;
+  --gutter: clamp(1.15rem, 3.2vw, 2.75rem);
+  --section-py: clamp(4.75rem, 9.5vw, 8.75rem);
+  --header-h: 72px;
+
+  /* Motion Curves */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f8f9fb;
+  --surface: #eef1f6;
+  --surface-raised: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: rgba(15, 23, 42, 0.13);
+  --line-strong: rgba(15, 23, 42, 0.26);
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(29, 78, 216, 0.1);
+
+  --signal-live: #047857;
+
+  /* Inverted Midnight Slate contrast bands in Light Mode to preserve chapter rhythm */
+  --paper-bg: #111520;
+  --paper-surface: #181e2d;
+  --paper-ink: #f3f5f8;
+  --paper-muted: #98a2b3;
+  --paper-line: rgba(243, 245, 248, 0.14);
+  --paper-line-strong: rgba(243, 245, 248, 0.26);
+  --paper-accent: #5b9bff;
+  --paper-signal: #34d399;
+  --paper-watermark: rgba(243, 245, 248, 0.055);
+
+  --header-glass: rgba(248, 249, 251, 0.86);
+  --shadow-drawer: -18px 0 54px rgba(15, 23, 42, 0.16);
+  --shadow-backdrop: rgba(11, 13, 18, 0.52);
+}
