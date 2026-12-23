@@ -52,6 +52,7 @@ export function initEbpfSandbox() {
     ringSlots: Array(12).fill(null),
     ringHead: 0,
     particles: [],
+    ripples: [],
     feed: [],
     totalEvents: 0,
     cursor: 0,
@@ -118,8 +119,12 @@ export function initEbpfSandbox() {
     if (state.feed.length > 6) state.feed.pop();
 
     const probeIndex = kind === 'exec' ? 0 : kind === 'open' ? 1 : 2;
-    state.particles.push({ t: 0, probeIndex, kind });
+    state.particles.push({ t: 0, probeIndex, kind, trail: [] });
     if (state.particles.length > 26) state.particles.shift();
+    if (!prefersReduced) {
+      state.ripples.push({ r: 0, alpha: 0.9, color: kind === 'tcp' ? palette.live : palette.accent });
+      if (state.ripples.length > 10) state.ripples.shift();
+    }
 
     syncStats(`RingBuf -> ${kind.toUpperCase()} pid=${evt.pid} ${evt.detail} (${evt.lat})`);
   }
@@ -149,6 +154,16 @@ export function initEbpfSandbox() {
     const h = state.height;
     if (!w || !h) return;
     ctx.clearRect(0, 0, w, h);
+
+    // Subtle blueprint dot-matrix backdrop
+    ctx.fillStyle = palette.line;
+    ctx.globalAlpha = 0.28;
+    for (let gx = 16; gx < w; gx += 26) {
+      for (let gy = 16; gy < h; gy += 26) {
+        ctx.fillRect(gx, gy, 1.2, 1.2);
+      }
+    }
+    ctx.globalAlpha = 1;
 
     const compact = w < 540;
     const pad = compact ? 14 : 24;
@@ -251,7 +266,30 @@ export function initEbpfSandbox() {
     ctx.fillText('ZERO-COPY', ringCX, ringCY + 12);
     ctx.textAlign = 'left';
 
-    // Animated particles flowing across boundary
+    // Expanding ring-buffer commit shock-rings
+    state.ripples.forEach((rp) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ringCX, ringCY, ringR + 4 + rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = rp.alpha * 0.45;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Rotating write-head pointer notch on BPF Ring Buffer
+    const headAngle = ((state.ringHead - 1 + segCount) % segCount) / segCount * Math.PI * 2 - Math.PI / 2;
+    ctx.save();
+    ctx.strokeStyle = palette.live;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(ringCX + Math.cos(headAngle) * (ringR - 9), ringCY + Math.sin(headAngle) * (ringR - 9));
+    ctx.lineTo(ringCX + Math.cos(headAngle) * (ringR + 9), ringCY + Math.sin(headAngle) * (ringR + 9));
+    ctx.stroke();
+    ctx.restore();
+
+    // Animated particles with velocity streaks flowing across boundary
     state.particles.forEach((pt) => {
       const py = probeMeta[pt.probeIndex].y;
       let x, y;
@@ -264,9 +302,21 @@ export function initEbpfSandbox() {
         x = (ringCX + ringR) + (feedX - (ringCX + ringR)) * u;
         y = ringCY;
       }
+      const color = pt.kind === 'tcp' ? palette.live : palette.accent;
+      if (pt.trail && pt.trail.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        pt.trail.forEach((tp, idx) => (idx === 0 ? ctx.moveTo(tp.x, tp.y) : ctx.lineTo(tp.x, tp.y)));
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.beginPath();
       ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fillStyle = pt.kind === 'tcp' ? palette.live : palette.accent;
+      ctx.fillStyle = color;
       ctx.fill();
     });
 
@@ -313,9 +363,27 @@ export function initEbpfSandbox() {
     }
 
     state.particles.forEach((pt) => {
-      pt.t += 0.025;
+      const compact = state.width < 540;
+      const pad = compact ? 14 : 24;
+      const probeW = compact ? 92 : 148;
+      const ringCX = state.width * 0.48;
+      const ringCY = state.height * 0.48;
+      const ringR = compact ? 42 : 58;
+      const feedX = state.width * 0.65;
+      const ys = [state.height * 0.24, state.height * 0.48, state.height * 0.72];
+      const py = ys[pt.probeIndex];
+      const cx = pt.t < 0.5
+        ? (pad + probeW) + (ringCX - ringR - (pad + probeW)) * (pt.t * 2)
+        : (ringCX + ringR) + (feedX - (ringCX + ringR)) * ((pt.t - 0.5) * 2);
+      const cy = pt.t < 0.5 ? py + (ringCY - py) * (pt.t * 2) : ringCY;
+      pt.trail.push({ x: cx, y: cy });
+      if (pt.trail.length > 6) pt.trail.shift();
+      pt.t += 0.026;
     });
     state.particles = state.particles.filter((pt) => pt.t < 1);
+    state.ripples = state.ripples
+      .map((rp) => ({ ...rp, r: rp.r + 1.2, alpha: rp.alpha - 0.04 }))
+      .filter((rp) => rp.alpha > 0.04);
 
     // Expire old ring buffer slots after 3s
     state.ringSlots = state.ringSlots.map((s) => (s && now - s.born < 3000 ? s : null));
