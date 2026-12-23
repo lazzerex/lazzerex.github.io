@@ -1,0 +1,303 @@
+/* ==========================================================================
+   LAYOUT: Cinematic Hero, Editorial Manifesto, Asymmetric Grids, 3-State Reflow
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-py);
+  border-top: 1px solid var(--line);
+}
+
+.section--flush {
+  border-top: 0;
+}
+
+/* Section Header Pattern: Asymmetric 12-col split */
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.section-head__lead {
+  max-width: 56ch;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .section-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    gap: 2rem;
+  }
+
+  .section-head__title-col {
+    grid-column: 1 / 8;
+  }
+
+  .section-head__desc-col {
+    grid-column: 8 / 13;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   01. CINEMATIC FULL-BLEED HERO STAGE (Varlon + Noctis inspired)
+   -------------------------------------------------------------------------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+  padding-top: calc(var(--header-h) + clamp(1.5rem, 3.5vw, 3rem));
+  padding-bottom: clamp(2rem, 4vw, 3.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media (min-width: 960px) {
+  .hero {
+    min-height: 100dvh;
+  }
+}
+
+.hero__content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: clamp(1.75rem, 3.6vw, 2.75rem);
+}
+
+.hero__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.25rem, 4vw, 3.25rem);
+  align-items: center;
+  margin-block: auto;
+}
+
+.hero__left,
+.hero__stage {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .hero__main {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+
+  .hero__left {
+    grid-column: 1 / 7;
+  }
+
+  .hero__stage {
+    grid-column: 7 / 13;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   02. EDITORIAL BONE-PAPER MANIFESTO BAND
+   -------------------------------------------------------------------------- */
+.manifesto-band {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-bg);
+  color: var(--paper-ink);
+  padding-block: clamp(5rem, 11vw, 9.5rem);
+  border-top: 1px solid var(--paper-line);
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.manifesto-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+@media (min-width: 960px) {
+  .manifesto-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .manifesto-grid__left {
+    grid-column: 1 / 6;
+  }
+
+  .manifesto-grid__right {
+    grid-column: 6 / 13;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   03. FLAGSHIP 6 ASYMMETRIC EDITORIAL GRID
+   -------------------------------------------------------------------------- */
+.flagship-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 3.2vw, 2.5rem);
+}
+
+@media (min-width: 720px) {
+  .flagship-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flagship-card--span-full {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1080px) {
+  .flagship-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.25rem;
+  }
+
+  .flagship-card--span-full {
+    grid-column: 1 / -1;
+  }
+
+  .flagship-card--span-7 {
+    grid-column: span 7;
+  }
+
+  .flagship-card--span-5 {
+    grid-column: span 5;
+  }
+
+  .flagship-card--span-6 {
+    grid-column: span 6;
+  }
+}
+
+.flagship-card--span-full .flagship-card__inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 960px) {
+  .flagship-card--span-full .flagship-card__inner {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem;
+    align-items: stretch;
+  }
+
+  .flagship-card--span-full .flagship-card__media {
+    grid-column: 1 / 8;
+  }
+
+  .flagship-card--span-full .flagship-card__body {
+    grid-column: 8 / 13;
+  }
+
+  .flagship-card--reverse .flagship-card__media {
+    grid-column: 6 / 13;
+    order: 2;
+  }
+
+  .flagship-card--reverse .flagship-card__body {
+    grid-column: 1 / 6;
+    order: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   04. DEDICATED INTERACTIVE SANDBOX SHOWCASE
+   -------------------------------------------------------------------------- */
+.sandbox-section-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.sandbox-section__copy,
+.sandbox-section__stage {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .sandbox-section-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.75rem;
+  }
+
+  .sandbox-section__copy {
+    grid-column: 1 / 5;
+  }
+
+  .sandbox-section__stage {
+    grid-column: 5 / 13;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   05. ABOUT & CAPABILITIES (Sticky Left Rail)
+   -------------------------------------------------------------------------- */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 4rem);
+}
+
+@media (min-width: 960px) {
+  .about-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .about-rail {
+    grid-column: 1 / 5;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+
+  .about-content {
+    grid-column: 6 / 13;
+  }
+}
+
+.capability-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 680px) {
+  .capability-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   FOOTER: Honest 2-Zone Structure
+   -------------------------------------------------------------------------- */
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .footer-grid {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: end;
+  }
+}
