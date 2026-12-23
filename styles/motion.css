@@ -1,0 +1,501 @@
+/* ==========================================================================
+   MOTION: Optical Intro Sweep, Kinetic Name Sweep, Split-Line Masks,
+   Clip-Path Curtains, Scramble Indices, Drawer & Archive Cascades
+   ========================================================================== */
+
+/* Disable native smooth-scroll fighting when desktop wheel inertia is active */
+html.has-smooth-wheel {
+  scroll-behavior: auto;
+}
+
+/* First-Visit Architectural Split-Curtain Boot Preloader */
+.intro-shutter {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  color: var(--stage-ink);
+  display: grid;
+  place-items: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Skip immediately before first paint on repeat visits or reduced motion */
+html[data-intro="done"] .intro-shutter:not(.is-lifted) {
+  display: none;
+}
+
+.intro-shutter__pane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--stage-bg);
+  transition: transform 740ms cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+.intro-shutter__pane--top {
+  top: 0;
+  border-bottom: 1px solid rgba(243, 245, 248, 0.08);
+}
+
+.intro-shutter__pane--bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(91, 155, 255, 0.16);
+}
+
+.intro-shutter.is-lifted .intro-shutter__pane--top {
+  transform: translate3d(0, -104%, 0);
+}
+
+.intro-shutter.is-lifted .intro-shutter__pane--bottom {
+  transform: translate3d(0, 104%, 0);
+}
+
+.intro-shutter__hud {
+  position: relative;
+  z-index: 2;
+  width: min(460px, 100%);
+  transition: opacity 280ms ease, transform 360ms var(--ease-expo);
+}
+
+.intro-shutter.is-lifted .intro-shutter__hud {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.intro-shutter__frame {
+  position: relative;
+  width: 100%;
+  padding: clamp(1.75rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 2.25rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  background: rgba(18, 22, 31, 0.68);
+  border: 1px solid rgba(243, 245, 248, 0.1);
+}
+
+.intro-shutter__corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--stage-accent);
+  border-style: solid;
+  border-width: 0;
+}
+
+.intro-shutter__corner--tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+.intro-shutter__corner--tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+.intro-shutter__corner--bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+.intro-shutter__corner--br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+
+.intro-shutter__logo-wrap {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+}
+
+.intro-shutter__svg {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+
+@keyframes intro-draw-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes intro-pop-node {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.intro-svg__l {
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  animation: intro-draw-stroke 500ms var(--ease-expo) 40ms forwards;
+}
+
+.intro-svg__x1 {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  animation: intro-draw-stroke 340ms var(--ease-expo) 220ms forwards;
+}
+
+.intro-svg__x2 {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  animation: intro-draw-stroke 340ms var(--ease-expo) 320ms forwards;
+}
+
+.intro-svg__node {
+  opacity: 0;
+  transform-origin: 46px 46px;
+  transform: scale(0.25);
+  animation: intro-pop-node 260ms var(--ease-expo) 440ms forwards;
+}
+
+.intro-shutter__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  text-align: center;
+}
+
+.intro-shutter__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: var(--stage-ink);
+}
+
+.intro-shutter__role {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--stage-muted);
+}
+
+.intro-shutter__telemetry {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.intro-shutter__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+.intro-shutter__stage {
+  color: var(--stage-muted);
+}
+
+.intro-shutter__pct {
+  color: var(--stage-accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-shutter__track {
+  width: 100%;
+  height: 2px;
+  background: rgba(243, 245, 248, 0.12);
+  overflow: hidden;
+}
+
+.intro-shutter__bar {
+  width: 100%;
+  height: 100%;
+  background: var(--stage-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   KINETIC "H. S. NAM BÌNH" DISPLAY TYPOGRAPHY (Manifesto Band)
+   Scroll-driven horizontal glide + outline-to-ink clip-path sweep + hover wave
+   -------------------------------------------------------------------------- */
+.manifesto-kname {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-inline: var(--gutter);
+  margin-bottom: clamp(2rem, 4.5vw, 3.5rem);
+  user-select: none;
+  --kname-fill: 0.15;
+  --kname-shift: 0px;
+}
+
+.kname__track {
+  position: relative;
+  display: grid;
+  justify-content: center;
+  transform: translate3d(var(--kname-shift), 0, 0);
+  will-change: transform;
+}
+
+.kname__layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 11.2vw, 11.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.kname__outline {
+  color: var(--paper-bg);
+  -webkit-text-stroke: 1.5px var(--paper-line-strong);
+  paint-order: stroke fill;
+}
+
+.kname__fill {
+  color: var(--paper-ink);
+  opacity: 0.22;
+  clip-path: inset(0 calc((1 - var(--kname-fill)) * 100%) 0 0);
+  transition: clip-path 120ms linear, opacity 260ms ease;
+}
+
+.kname__char {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 68%, 0);
+  transition:
+    transform 760ms var(--ease-expo),
+    opacity 540ms ease,
+    color 180ms ease;
+  transition-delay: calc(var(--char-i, 0) * 28ms);
+}
+
+.manifesto-kname[data-visible="true"] .kname__char {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.manifesto-kname[data-visible="false"] .kname__char {
+  transition-duration: 0ms;
+  transition-delay: 0ms;
+}
+
+.manifesto-kname:hover .kname__char {
+  transition: transform 240ms var(--ease-expo), color 180ms ease;
+  transition-delay: 0ms;
+}
+
+.kname__fill .kname__char.is-lit {
+  color: var(--paper-accent);
+}
+
+.manifesto-kname:hover .kname__fill {
+  opacity: 0.92;
+  transition: opacity 280ms ease, clip-path 120ms linear;
+}
+
+/* Scroll-drawn Editorial Divider */
+.manifesto-divider {
+  width: 100%;
+  height: 1px;
+  margin-top: 2rem;
+  background: var(--paper-line-strong);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* Section Index Drawing Hairline */
+.section-index::before {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 620ms var(--ease-expo);
+}
+
+.section-index[data-visible="true"]::before {
+  transform: scaleX(1);
+}
+
+/* Masked Split-Line Display Reveal (Hero) */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+[data-split-line] {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition: transform 920ms var(--ease-expo), opacity 640ms ease;
+}
+
+[data-split-line][data-visible="true"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+[data-split-delay="1"] {
+  transition-delay: 110ms;
+}
+
+[data-split-delay="2"] {
+  transition-delay: 220ms;
+}
+
+/* Masked Section Heading Rise Reveal */
+[data-split-reveal] {
+  opacity: 0;
+  clip-path: inset(0 0 82% 0);
+  transform: translate3d(0, 22px, 0);
+  transition:
+    clip-path 820ms var(--ease-expo),
+    transform 820ms var(--ease-expo),
+    opacity 540ms ease;
+}
+
+[data-split-reveal][data-visible="true"] {
+  opacity: 1;
+  clip-path: inset(0 0 0% 0);
+  transform: translate3d(0, 0, 0);
+}
+
+/* Smooth Editorial Block Reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 720ms var(--ease-expo), transform 820ms var(--ease-expo);
+}
+
+[data-reveal][data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+[data-reveal-delay="1"] {
+  transition-delay: 90ms;
+}
+
+[data-reveal-delay="2"] {
+  transition-delay: 180ms;
+}
+
+[data-reveal-delay="3"] {
+  transition-delay: 270ms;
+}
+
+/* Editorial Clip-Path Image Curtain Reveal on Scroll */
+[data-curtain] {
+  clip-path: inset(12% 0 0 0 round var(--radius-md));
+  opacity: 0.01;
+  transition: clip-path 880ms var(--ease-expo), opacity 540ms ease;
+}
+
+[data-curtain][data-visible="true"] {
+  clip-path: inset(0 0 0 0 round var(--radius-md));
+  opacity: 1;
+}
+
+/* Instant offscreen reset so bi-directional scroll re-entry replays crisply */
+[data-split-line][data-visible="false"],
+[data-split-reveal][data-visible="false"],
+[data-reveal][data-visible="false"],
+[data-curtain][data-visible="false"],
+.section-index[data-visible="false"]::before,
+.capability-card[data-visible="false"] li,
+#portrait-frame[data-visible="false"] .portrait-editorial__corner {
+  transition-duration: 0ms;
+  transition-delay: 0ms;
+}
+
+/* Staggered Archive Row Cascade on Entry / Filter Change */
+@keyframes archive-row-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.archive-row--enter {
+  animation: archive-row-in 420ms var(--ease-expo) backwards;
+  animation-delay: calc(var(--row-i, 0) * 32ms);
+}
+
+/* Staggered Capability Stack Chips */
+.capability-card li {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 420ms var(--ease-expo), transform 460ms var(--ease-expo);
+  transition-delay: calc(80ms + var(--chip-i, 0) * 34ms);
+}
+
+.capability-card[data-visible="true"] li {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Portrait Viewfinder Corner Draw-In */
+.portrait-editorial__corner {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 520ms ease, transform 640ms var(--ease-expo);
+}
+
+#portrait-frame[data-visible="true"] .portrait-editorial__corner {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Manifesto Pillar Readout Swap */
+.manifesto-pillar-readout {
+  transition: opacity 140ms ease, transform 200ms var(--ease-expo);
+}
+
+.manifesto-pillar-readout.is-swapping {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+}
+
+/* Staggered Architecture Drawer Highlights & Stack Tags */
+.drawer__list li,
+.drawer .stack-tag {
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+  transition: opacity 420ms var(--ease-expo), transform 520ms var(--ease-expo);
+  transition-delay: calc(110ms + var(--stagger-i, 0) * 55ms);
+}
+
+.drawer.is-open .drawer__list li,
+.drawer.is-open .stack-tag {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-shutter {
+    display: none !important;
+  }
+
+  .kname__char,
+  .kname__fill,
+  .manifesto-divider,
+  .section-index::before,
+  [data-split-line],
+  [data-split-reveal],
+  [data-reveal],
+  [data-curtain],
+  .archive-row--enter,
+  .capability-card li,
+  .portrait-editorial__corner,
+  .drawer__list li,
+  .drawer .stack-tag {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition-delay: 0ms !important;
+  }
+}
