@@ -1,7 +1,8 @@
 /**
- * Interactive PebbleDB LSM-Tree Storage Engine Sandbox + Accessible 2-Tab Stage Controller.
+ * Interactive PebbleDB LSM-Tree Storage Engine Sandbox + Elastic 3-Tab Stage Controller.
  * Models real PebbleDB mechanics: append-only WAL, sorted MemTable with auto-flush,
- * leveled SSTables (L0/L1), 8-bit Bloom filters, and compaction.
+ * leveled SSTables (L0/L1), 8-bit Bloom filters with live bit-probe laser beams,
+ * write flow particles, and compaction scanline sweeps.
  */
 
 const SAMPLE_KEYS = [
@@ -46,9 +47,11 @@ export function initSandboxTabs() {
   if (!tablist) return { activate: () => {} };
 
   const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+  const indicator = document.getElementById('sandbox-tab-indicator');
   const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
   const leadEl = document.getElementById('sandbox-dynamic-lead');
   const repoLink = document.getElementById('sandbox-repo-link');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const metaByTab = {
     'tab-aegis': {
@@ -68,16 +71,36 @@ export function initSandboxTabs() {
     }
   };
 
+  let activeTab = tabs[0];
+
+  const syncIndicator = (tab) => {
+    if (!indicator || !tab) return;
+    indicator.style.width = `${tab.offsetWidth}px`;
+    indicator.style.height = `${tab.offsetHeight}px`;
+    indicator.style.transform = `translate3d(${tab.offsetLeft}px, ${tab.offsetTop}px, 0)`;
+    indicator.style.opacity = '1';
+  };
+
   const activate = (tabId, focusTab = false) => {
     tabs.forEach((tab, idx) => {
       const selected = tab.id === tabId;
       tab.setAttribute('aria-selected', String(selected));
       tab.setAttribute('tabindex', selected ? '0' : '-1');
-      if (panels[idx]) {
-        panels[idx].hidden = !selected;
+      if (selected) activeTab = tab;
+
+      const panel = panels[idx];
+      if (panel) {
+        panel.hidden = !selected;
+        if (selected && !prefersReduced) {
+          panel.classList.remove('is-entering');
+          void panel.offsetWidth;
+          panel.classList.add('is-entering');
+        }
       }
       if (selected && focusTab) tab.focus();
     });
+
+    syncIndicator(activeTab);
 
     const info = metaByTab[tabId];
     if (info) {
@@ -88,7 +111,6 @@ export function initSandboxTabs() {
       }
     }
 
-    // Trigger canvas resize on newly revealed panel
     requestAnimationFrame(() => {
       window.dispatchEvent(new Event('resize'));
     });
@@ -105,6 +127,9 @@ export function initSandboxTabs() {
       }
     });
   });
+
+  window.addEventListener('resize', () => syncIndicator(activeTab), { passive: true });
+  requestAnimationFrame(() => syncIndicator(activeTab));
 
   return { activate };
 }
@@ -132,6 +157,8 @@ export function initLsmSandbox() {
   const MEM_CAP = 5;
 
   let palette = readPalette();
+  let animRaf = 0;
+
   const state = {
     width: 760,
     height: 420,
@@ -142,22 +169,52 @@ export function initLsmSandbox() {
     l0: [],
     l1: [],
     allKeys: [],
-    highlight: null, // { zone: 'wal'|'mem'|'l0'|'l1'|'miss', index?: number, label: string, until: number }
+    highlight: null,
+    probeBits: null, // [b1, b2] highlighted during GET
+    beams: [],       // { fromCol, toCol, t, color }
+    scanSweep: 0,    // 0..1 compaction / flush scanline across SSTables
     lastStatus: 'Ready (2 seeded SSTables)'
   };
 
   function readPalette() {
     const cs = getComputedStyle(document.documentElement);
     return {
-      bg: cs.getPropertyValue('--bg').trim() || '#09090b',
-      surface: cs.getPropertyValue('--surface').trim() || '#121318',
-      surfaceRaised: cs.getPropertyValue('--surface-raised').trim() || '#181a21',
-      ink: cs.getPropertyValue('--ink').trim() || '#f4f1ea',
-      muted: cs.getPropertyValue('--muted').trim() || '#a4a19a',
-      line: cs.getPropertyValue('--line-strong').trim() || 'rgba(244,241,234,0.26)',
-      accent: cs.getPropertyValue('--accent').trim() || '#ff5742',
-      live: cs.getPropertyValue('--signal-live').trim() || '#34d399'
+      bg: cs.getPropertyValue('--bg').trim() || '#0b0d12',
+      surface: cs.getPropertyValue('--surface').trim() || '#12161f',
+      surfaceRaised: cs.getPropertyValue('--surface-raised').trim() || '#181e2a',
+      ink: cs.getPropertyValue('--ink').trim() || '#f3f5f8',
+      muted: cs.getPropertyValue('--muted').trim() || '#98a2b3',
+      line: cs.getPropertyValue('--line-strong').trim() || 'rgba(243,245,248,0.22)',
+      accent: cs.getPropertyValue('--accent').trim() || '#5b9bff',
+      live: cs.getPropertyValue('--signal-live').trim() || '#34d399',
+      warn: '#f87171'
     };
+  }
+
+  function kickAnim() {
+    if (prefersReduced || animRaf) return;
+    const step = () => {
+      state.beams = state.beams
+        .map((b) => ({ ...b, t: b.t + 0.055 }))
+        .filter((b) => b.t < 1);
+
+      if (state.scanSweep > 0) {
+        state.scanSweep += 0.04;
+        if (state.scanSweep >= 1) state.scanSweep = 0;
+      }
+
+      const hlActive = state.highlight && performance.now() < state.highlight.until;
+      draw();
+
+      if (state.beams.length > 0 || state.scanSweep > 0 || hlActive) {
+        animRaf = requestAnimationFrame(step);
+      } else {
+        state.probeBits = null;
+        animRaf = 0;
+        draw();
+      }
+    };
+    animRaf = requestAnimationFrame(step);
   }
 
   function seedInitial() {
@@ -173,20 +230,25 @@ export function initLsmSandbox() {
     ];
     state.allKeys = ['user:42', 'cfg:tls', 'acl:05', 'idx:08', 'node:03', 'acct:17', 'job:88', 'meta:v2', 'sess:a9'];
     state.highlight = null;
+    state.probeBits = null;
+    state.beams = [];
+    state.scanSweep = 0;
     state.lastStatus = 'Engine ready. PUT keys or run GET lookups.';
     syncTelemetry();
   }
 
-  function setHighlight(zone, label, index = 0) {
+  function setHighlight(zone, label, index = 0, bits = null) {
     state.highlight = {
       zone,
       index,
       label,
-      until: performance.now() + (prefersReduced ? 2200 : 1600)
+      until: performance.now() + (prefersReduced ? 2200 : 1500)
     };
+    state.probeBits = bits;
     state.lastStatus = label;
     syncTelemetry();
     draw();
+    kickAnim();
   }
 
   function syncTelemetry() {
@@ -208,6 +270,10 @@ export function initLsmSandbox() {
       compactLevels(true);
     }
     state.mem = [];
+    if (!prefersReduced) {
+      state.beams.push({ fromCol: 1, toCol: 2, t: 0, color: palette.accent });
+      state.scanSweep = 0.01;
+    }
     if (!silent) {
       setHighlight('l0', `Flushed MemTable -> ${id} (${keys.length} keys + Bloom filter)`, 0);
     }
@@ -230,6 +296,9 @@ export function initLsmSandbox() {
     if (right.length > 0) {
       state.l1.push({ id: 'L1-02', keys: right, bloom: makeBloom(right) });
     }
+    if (!prefersReduced) {
+      state.scanSweep = 0.01;
+    }
     if (!silent) {
       setHighlight('l1', `Compacted L0 -> L1 (${sorted.length} unique sorted keys)`, 0);
     }
@@ -249,6 +318,10 @@ export function initLsmSandbox() {
       state.allKeys.push(key);
     }
 
+    if (!prefersReduced) {
+      state.beams.push({ fromCol: 0, toCol: 1, t: 0, color: palette.live });
+    }
+
     if (state.mem.length >= MEM_CAP) {
       flushMemTable(true);
       setHighlight('l0', `PUT ${key} -> MemTable full -> auto-flushed to L0`, 0);
@@ -258,8 +331,9 @@ export function initLsmSandbox() {
   }
 
   function runGet(key) {
+    const bits = hashBits(key);
     if (state.mem.includes(key)) {
-      setHighlight('mem', `GET ${key} -> HIT in MemTable (0 disk reads)`);
+      setHighlight('mem', `GET ${key} -> HIT in MemTable (0 disk reads)`, 0, bits);
       return;
     }
 
@@ -271,7 +345,7 @@ export function initLsmSandbox() {
         continue;
       }
       if (tbl.keys.includes(key)) {
-        setHighlight('l0', `GET ${key} -> HIT in ${tbl.id} (${skipped} Bloom skips)`, i);
+        setHighlight('l0', `GET ${key} -> HIT in ${tbl.id} (bits [${bits[0]},${bits[1]}] · ${skipped} Bloom skips)`, i, bits);
         return;
       }
     }
@@ -283,12 +357,12 @@ export function initLsmSandbox() {
         continue;
       }
       if (tbl.keys.includes(key)) {
-        setHighlight('l1', `GET ${key} -> HIT in ${tbl.id} (${skipped} Bloom skips)`, i);
+        setHighlight('l1', `GET ${key} -> HIT in ${tbl.id} (bits [${bits[0]},${bits[1]}] · ${skipped} Bloom skips)`, i, bits);
         return;
       }
     }
 
-    setHighlight('miss', `GET ${key} -> Bloom NEGATIVE (${skipped} tables skipped, 0 disk reads)`);
+    setHighlight('miss', `GET ${key} -> Bloom NEGATIVE on bits [${bits[0]},${bits[1]}] (${skipped} tables skipped)`, 0, bits);
   }
 
   function drawRoundedRect(x, y, w, h, r) {
@@ -300,6 +374,16 @@ export function initLsmSandbox() {
     const w = state.width;
     const h = state.height;
     ctx.clearRect(0, 0, w, h);
+
+    // Subtle engineering blueprint dot grid
+    ctx.fillStyle = palette.line;
+    ctx.globalAlpha = 0.3;
+    for (let gx = 16; gx < w; gx += 26) {
+      for (let gy = 16; gy < h; gy += 26) {
+        ctx.fillRect(gx, gy, 1.2, 1.2);
+      }
+    }
+    ctx.globalAlpha = 1;
 
     const compact = w < 540;
     const pad = compact ? 14 : 24;
@@ -313,6 +397,7 @@ export function initLsmSandbox() {
     const walX = pad;
     const memX = walX + walW + colGap;
     const sstX = memX + memW + colGap;
+    const wireY = topY + boxH * 0.36;
 
     const active = state.highlight && performance.now() < state.highlight.until ? state.highlight : null;
 
@@ -321,11 +406,28 @@ export function initLsmSandbox() {
     ctx.strokeStyle = palette.line;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(walX + walW, topY + boxH * 0.36);
-    ctx.lineTo(memX, topY + boxH * 0.36);
-    ctx.moveTo(memX + memW, topY + boxH * 0.36);
-    ctx.lineTo(sstX, topY + boxH * 0.36);
+    ctx.moveTo(walX + walW, wireY);
+    ctx.lineTo(memX, wireY);
+    ctx.moveTo(memX + memW, wireY);
+    ctx.lineTo(sstX, wireY);
     ctx.stroke();
+
+    // Animated write / flush particle beams along connectors
+    state.beams.forEach((b) => {
+      const x0 = b.fromCol === 0 ? walX + walW : memX + memW;
+      const x1 = b.toCol === 1 ? memX : sstX;
+      const px = x0 + (x1 - x0) * b.t;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(Math.max(x0, px - 14), wireY);
+      ctx.lineTo(px, wireY);
+      ctx.stroke();
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(px, wireY, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
     ctx.restore();
 
     // 1. WAL Column
@@ -347,7 +449,6 @@ export function initLsmSandbox() {
 
     // 2. MemTable Column
     drawPanel(memX, topY, memW, boxH, 'MEMTABLE', `${state.mem.length}/${MEM_CAP} SORTED`, active?.zone === 'mem');
-    // Capacity bar
     const barX = memX + 10;
     const barY = topY + 46;
     const barW = memW - 20;
@@ -405,15 +506,25 @@ export function initLsmSandbox() {
       ctx.fillStyle = zone === 'l0' ? palette.accent : palette.ink;
       ctx.fillText(tbl.id, sstX + 18, curY + 17);
 
-      // 8-bit Bloom Filter Strip (below ID on narrow mobile, top-right on desktop)
       const bitSize = compact ? 6 : 9;
       const bitGap = compact ? 2 : 3;
       const stripW = 8 * bitSize + 7 * bitGap;
       const stripX = compact ? sstX + 18 : sstX + sstW - 22 - stripW;
       const stripY = compact ? curY + 24 : curY + 10;
+
       tbl.bloom.forEach((bit, bIdx) => {
-        ctx.fillStyle = bit ? (isHit ? palette.live : palette.accent) : palette.line;
-        ctx.fillRect(stripX + bIdx * (bitSize + bitGap), stripY, bitSize, compact ? 5 : 7);
+        const bx = stripX + bIdx * (bitSize + bitGap);
+        const isProbed = state.probeBits && (state.probeBits[0] === bIdx || state.probeBits[1] === bIdx);
+        ctx.fillStyle = isProbed
+          ? (bit ? palette.live : palette.warn)
+          : (bit ? (isHit ? palette.live : palette.accent) : palette.line);
+        ctx.fillRect(bx, stripY, bitSize, compact ? 5 : 7);
+
+        if (isProbed) {
+          ctx.strokeStyle = bit ? palette.live : palette.warn;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx - 1.5, stripY - 1.5, bitSize + 3, (compact ? 5 : 7) + 3);
+        }
       });
 
       ctx.font = `400 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`;
@@ -429,6 +540,19 @@ export function initLsmSandbox() {
 
     state.l0.forEach((t, i) => renderTable(t, 'l0', i));
     state.l1.forEach((t, i) => renderTable(t, 'l1', i));
+
+    // Crisp horizontal Cobalt laser sweep during Flush / Compaction
+    if (state.scanSweep > 0) {
+      const sy = topY + 42 + state.scanSweep * (boxH - 52);
+      ctx.save();
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(sstX + 8, sy);
+      ctx.lineTo(sstX + sstW - 8, sy);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   function drawPanel(x, y, w, h, title, sub, highlighted) {
