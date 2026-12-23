@@ -1,23 +1,24 @@
 /**
- * Inverted Systems & Tooling Lab Infinite Kinetic Conveyor Carousel.
- * Features:
- * - Seamless infinite horizontal auto-glide with vertical scroll-velocity boost
- * - Auto-pause on hover, drag, or keyboard focus so reading & clicking are effortless
- * - Explicit Pause/Play Glide control & reduced-motion safe start
- * - Spring-damped velocity skew, direct 01..07 index ticks, progress rail, and Prev/Next
+ * Systems & Tooling Lab Infinite GPU Kinetic Conveyor.
+ * Built on pure floating-point `translate3d()` physics (zero scrollLeft quantization jitter):
+ * - Seamless bi-directional infinite wrap measured from layout `offsetLeft` (immune to skew)
+ * - Spring-eased target gliding for Prev, Next, 01..07 ticks, and keyboard arrows
+ * - Pointer drag with momentum flick + click-threshold guard for reliable card buttons
+ * - Auto-pause on hover/focus, explicit Pause/Play toggle, and vertical scroll-velocity boost
  */
 
 import { renderMediaSlot } from '../data/media.js';
 
 export function initLabCarousel(projects, onOpenDrawer) {
-  const track = document.getElementById('lab-track');
+  const viewport = document.getElementById('lab-viewport');
+  const rail = document.getElementById('lab-track');
   const prevBtn = document.getElementById('lab-prev');
   const nextBtn = document.getElementById('lab-next');
   const glideBtn = document.getElementById('lab-glide-toggle');
   const counterEl = document.getElementById('lab-counter');
   const progressBar = document.getElementById('lab-progress-bar');
   const ticksEl = document.getElementById('lab-ticks');
-  if (!track) return;
+  if (!viewport || !rail) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -33,7 +34,7 @@ export function initLabCarousel(projects, onOpenDrawer) {
       <span class="card-reticle card-reticle--bl" aria-hidden="true"></span>
       <span class="card-reticle card-reticle--br" aria-hidden="true"></span>
       <div>
-        <div class="lab-card__media" ${isClone ? '' : 'data-curtain'}>
+        <div class="lab-card__media">
           ${renderMediaSlot(proj.slug, `${proj.index} / ${proj.title.toUpperCase()}`, {
             variant: 'lab',
             drawerSlug: proj.slug,
@@ -68,12 +69,12 @@ export function initLabCarousel(projects, onOpenDrawer) {
     </article>
   `;
 
-  // Render 7 real cards + 7 seamless loop clones (clones keep tabindex="-1" for clean keyboard Tab)
-  track.innerHTML =
+  // Render 7 primary cards + 7 seamless clones
+  rail.innerHTML =
     projects.map((p, i) => renderCard(p, i, false)).join('') +
     projects.map((p, i) => renderCard(p, i, true)).join('');
 
-  track.querySelectorAll('[data-lab-clone="true"] button, [data-lab-clone="true"] a').forEach((el) => {
+  rail.querySelectorAll('[data-lab-clone="true"] button, [data-lab-clone="true"] a').forEach((el) => {
     el.setAttribute('tabindex', '-1');
   });
 
@@ -95,54 +96,70 @@ export function initLabCarousel(projects, onOpenDrawer) {
       .join('');
   }
 
-  track.querySelectorAll('[data-drawer-open]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      onOpenDrawer(btn.getAttribute('data-drawer-open'), btn);
-    });
-  });
-
-  const allCards = Array.from(track.querySelectorAll('.lab-card'));
+  const allCards = Array.from(rail.querySelectorAll('.lab-card'));
   const tickBtns = ticksEl ? Array.from(ticksEl.querySelectorAll('[data-lab-jump]')) : [];
 
-  const getStep = () => {
-    const firstCard = allCards[0];
-    return firstCard ? firstCard.getBoundingClientRect().width + 22 : 420;
+  let stepW = 432;
+  let loopW = stepW * projects.length;
+
+  const measureGeometry = () => {
+    const first = allCards[0];
+    const second = allCards[1];
+    const firstClone = allCards[projects.length];
+    if (first && second) {
+      const measuredStep = second.offsetLeft - first.offsetLeft;
+      if (measuredStep > 100) stepW = measuredStep;
+    }
+    if (first && firstClone) {
+      const measuredLoop = firstClone.offsetLeft - first.offsetLeft;
+      if (measuredLoop > 300) loopW = measuredLoop;
+    } else {
+      loopW = stepW * projects.length;
+    }
   };
 
-  const getLoopWidth = () => getStep() * projects.length;
+  let offset = 0;
+  let targetOffset = null; // Non-null while easing to Prev / Next / Tick target
+  let dragVelocity = 0;
+  let scrollBoost = 0;
+  let currentSkew = 0;
+  let lastIdx = -1;
 
   let userPaused = prefersReduced;
   let isHovering = false;
   let isFocused = false;
-  let isDown = false;
+  let isDragging = false;
+  let didDragMove = false;
   let isVisible = false;
-  let scrollBoost = 0;
   let lastWindowY = window.scrollY;
-  let currentSkew = 0;
-  let lastScrollLeft = 0;
   let rafId = 0;
+  let lastTime = 0;
+
+  const wrap = (val) => {
+    if (loopW <= 0) return 0;
+    return ((val % loopW) + loopW) % loopW;
+  };
 
   const syncGlideButton = () => {
     if (!glideBtn) return;
     glideBtn.textContent = userPaused ? 'Play Glide' : 'Pause Glide';
     glideBtn.setAttribute('aria-pressed', String(userPaused));
     glideBtn.setAttribute('aria-label', userPaused ? 'Resume infinite lab glide' : 'Pause infinite lab glide');
-    track.classList.toggle('is-gliding', !userPaused);
   };
 
-  const updateControls = () => {
-    const step = getStep();
-    const loopW = Math.max(1, getLoopWidth());
-    const wrappedLeft = ((track.scrollLeft % loopW) + loopW) % loopW;
-    const zeroIdx = Math.min(projects.length - 1, Math.max(0, Math.round(wrappedLeft / step) % projects.length));
-    const index = zeroIdx + 1;
+  const syncUi = () => {
+    const wrapped = wrap(offset);
+    const zeroIdx = Math.min(projects.length - 1, Math.max(0, Math.round(wrapped / Math.max(1, stepW)) % projects.length));
+
+    if (zeroIdx === lastIdx) return;
+    lastIdx = zeroIdx;
 
     if (counterEl) {
-      counterEl.textContent = `${String(index).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`;
+      counterEl.textContent = `${String(zeroIdx + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`;
     }
 
     if (progressBar) {
-      const ratio = Math.min(1, Math.max(0.12, (zeroIdx + 1) / projects.length));
+      const ratio = Math.min(1, Math.max(0.14, (zeroIdx + 1) / projects.length));
       progressBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
     }
 
@@ -158,59 +175,98 @@ export function initLabCarousel(projects, onOpenDrawer) {
     });
   };
 
-  const tickLoop = () => {
+  const renderFrame = (deltaPx) => {
+    const wrapped = wrap(offset);
+    rail.style.transform = `translate3d(${(-wrapped).toFixed(2)}px, 0, 0)`;
+
+    if (!prefersReduced) {
+      const targetSkew = Math.max(-3.6, Math.min(3.6, deltaPx * -0.18));
+      currentSkew += (targetSkew - currentSkew) * 0.16;
+      const skewStr = Math.abs(currentSkew) < 0.03 ? '0deg' : `${currentSkew.toFixed(2)}deg`;
+      rail.style.setProperty('--lab-skew', skewStr);
+    }
+
+    syncUi();
+  };
+
+  const animateTo = (nextTarget) => {
+    if (prefersReduced) {
+      offset = wrap(nextTarget);
+      targetOffset = null;
+      renderFrame(0);
+      return;
+    }
+    targetOffset = nextTarget;
+    dragVelocity = 0;
+    if (!rafId && isVisible) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  const tick = (now) => {
     if (!isVisible) {
       rafId = 0;
       return;
     }
 
-    const loopW = getLoopWidth();
-    const shouldGlide = !userPaused && !isHovering && !isFocused && !isDown;
+    const dt = Math.min(36, Math.max(8, now - (lastTime || now))) / 16.667;
+    lastTime = now;
 
-    if (shouldGlide && loopW > 0) {
-      const speed = 0.65 + scrollBoost;
-      track.scrollLeft += speed;
-      if (track.scrollLeft >= loopW) {
-        track.scrollLeft -= loopW;
-        lastScrollLeft = track.scrollLeft;
-      } else if (track.scrollLeft < 0) {
-        track.scrollLeft += loopW;
-        lastScrollLeft = track.scrollLeft;
+    const prevOffset = offset;
+
+    if (isDragging) {
+      // Position driven directly by pointermove
+    } else if (targetOffset !== null) {
+      const diff = targetOffset - offset;
+      if (Math.abs(diff) < 0.6) {
+        offset = wrap(targetOffset);
+        targetOffset = null;
+      } else {
+        offset += diff * Math.min(1, 0.16 * dt);
+      }
+    } else if (Math.abs(dragVelocity) > 0.15) {
+      offset = wrap(offset + dragVelocity * dt);
+      dragVelocity *= Math.pow(0.92, dt);
+    } else {
+      dragVelocity = 0;
+      const shouldGlide = !userPaused && !isHovering && !isFocused;
+      if (shouldGlide) {
+        offset = wrap(offset + (0.72 + scrollBoost) * dt);
       }
     }
 
-    // Decay vertical scroll-velocity boost smoothly
-    scrollBoost *= 0.9;
+    scrollBoost *= Math.pow(0.9, dt);
     if (Math.abs(scrollBoost) < 0.02) scrollBoost = 0;
 
-    // Velocity-based subtle card skew (disabled under reduced motion)
-    if (!prefersReduced) {
-      const nowLeft = track.scrollLeft;
-      const delta = nowLeft - lastScrollLeft;
-      lastScrollLeft = nowLeft;
-      const targetSkew = Math.max(-3.2, Math.min(3.2, delta * -0.14));
-      currentSkew += (targetSkew - currentSkew) * 0.16;
-      const skewStr = Math.abs(currentSkew) < 0.04 ? '0deg' : `${currentSkew.toFixed(2)}deg`;
-      allCards.forEach((card) => card.style.setProperty('--lab-skew', skewStr));
-    }
-
-    updateControls();
-    rafId = requestAnimationFrame(tickLoop);
+    renderFrame(offset - prevOffset);
+    rafId = requestAnimationFrame(tick);
   };
 
-  // Feed vertical page scroll velocity into the horizontal conveyor!
+  // Feed vertical page scroll velocity subtly into conveyor glide
   window.addEventListener(
     'scroll',
     () => {
       const y = window.scrollY;
       const dy = y - lastWindowY;
       lastWindowY = y;
-      if (!userPaused && isVisible && Math.abs(dy) < 260) {
-        scrollBoost = Math.max(-6, Math.min(8, scrollBoost + dy * 0.09));
+      if (!userPaused && isVisible && targetOffset === null && Math.abs(dy) < 260) {
+        scrollBoost = Math.max(-5.5, Math.min(7.5, scrollBoost + dy * 0.08));
       }
     },
     { passive: true }
   );
+
+  // Drawer open handlers (ignore accidental click right after dragging)
+  rail.querySelectorAll('[data-drawer-open]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      if (didDragMove) {
+        e.preventDefault();
+        return;
+      }
+      onOpenDrawer(btn.getAttribute('data-drawer-open'), btn);
+    });
+  });
 
   if (glideBtn) {
     glideBtn.addEventListener('click', () => {
@@ -221,87 +277,115 @@ export function initLabCarousel(projects, onOpenDrawer) {
 
   tickBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const targetIdx = Number(btn.getAttribute('data-lab-jump'));
-      track.scrollTo({
-        left: targetIdx * getStep(),
-        behavior: prefersReduced ? 'auto' : 'smooth'
-      });
+      const idx = Number(btn.getAttribute('data-lab-jump'));
+      const desired = idx * stepW;
+      // Shortest signed path around the circular loop
+      const cur = wrap(offset);
+      let delta = desired - cur;
+      if (delta > loopW * 0.5) delta -= loopW;
+      if (delta < -loopW * 0.5) delta += loopW;
+      offset = cur;
+      animateTo(cur + delta);
     });
   });
 
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      const step = getStep();
-      const loopW = getLoopWidth();
-      if (track.scrollLeft < step * 0.5) {
-        track.scrollLeft += loopW;
-      }
-      track.scrollBy({ left: -step, behavior: prefersReduced ? 'auto' : 'smooth' });
-    });
-  }
+  const stepBy = (dir) => {
+    const cur = wrap(offset);
+    offset = cur;
+    const snapped = Math.round(cur / Math.max(1, stepW)) * stepW;
+    animateTo(snapped + dir * stepW);
+  };
 
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      const step = getStep();
-      const loopW = getLoopWidth();
-      if (track.scrollLeft >= loopW - step * 0.25) {
-        track.scrollLeft -= loopW;
-      }
-      track.scrollBy({ left: step, behavior: prefersReduced ? 'auto' : 'smooth' });
-    });
-  }
+  if (prevBtn) prevBtn.addEventListener('click', () => stepBy(-1));
+  if (nextBtn) nextBtn.addEventListener('click', () => stepBy(1));
 
-  // Hover & focus auto-pause for effortless interaction
-  track.addEventListener('pointerenter', () => { isHovering = true; });
-  track.addEventListener('pointerleave', () => { isHovering = false; });
-  track.addEventListener('focusin', () => { isFocused = true; });
-  track.addEventListener('focusout', () => { isFocused = false; });
+  // Keyboard arrow navigation when viewport is focused
+  viewport.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepBy(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepBy(-1);
+    }
+  });
 
-  // Desktop drag-to-scroll
-  let startX = 0;
-  let startScroll = 0;
+  // Hover & focus auto-pause
+  viewport.addEventListener('pointerenter', () => { isHovering = true; });
+  viewport.addEventListener('pointerleave', () => { isHovering = false; });
+  viewport.addEventListener('focusin', () => { isFocused = true; });
+  viewport.addEventListener('focusout', () => { isFocused = false; });
 
-  track.addEventListener('pointerdown', (e) => {
+  // Smooth infinite bi-directional pointer drag with momentum flick
+  let dragStartX = 0;
+  let dragStartOffset = 0;
+  let lastPointerX = 0;
+
+  viewport.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button, a')) return;
-    isDown = true;
-    startX = e.clientX;
-    startScroll = track.scrollLeft;
-    track.classList.add('is-dragging');
+    isDragging = true;
+    didDragMove = false;
+    targetOffset = null;
+    dragVelocity = 0;
+    dragStartX = e.clientX;
+    lastPointerX = e.clientX;
+    dragStartOffset = wrap(offset);
+    offset = dragStartOffset;
+    viewport.classList.add('is-dragging');
+    try {
+      viewport.setPointerCapture(e.pointerId);
+    } catch {}
   });
 
-  window.addEventListener('pointermove', (e) => {
-    if (!isDown) return;
-    const dx = e.clientX - startX;
-    track.scrollLeft = startScroll - dx * 1.25;
+  viewport.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dxTotal = e.clientX - dragStartX;
+    if (Math.abs(dxTotal) > 6) didDragMove = true;
+    const dxStep = e.clientX - lastPointerX;
+    lastPointerX = e.clientX;
+    dragVelocity = -dxStep * 1.15;
+    offset = wrap(dragStartOffset - dxTotal * 1.18);
   });
 
-  window.addEventListener('pointerup', () => {
-    if (!isDown) return;
-    isDown = false;
-    track.classList.remove('is-dragging');
-  });
+  const endDrag = (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+    viewport.classList.remove('is-dragging');
+    try {
+      if (e && e.pointerId !== undefined) viewport.releasePointerCapture(e.pointerId);
+    } catch {}
+    window.setTimeout(() => { didDragMove = false; }, 60);
+  };
+
+  viewport.addEventListener('pointerup', endDrag);
+  viewport.addEventListener('pointercancel', endDrag);
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(
       (entries) => {
         isVisible = entries[0].isIntersecting;
         if (isVisible && !rafId) {
-          lastScrollLeft = track.scrollLeft;
-          rafId = requestAnimationFrame(tickLoop);
+          measureGeometry();
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
         } else if (!isVisible && rafId) {
           cancelAnimationFrame(rafId);
           rafId = 0;
         }
       },
       { threshold: 0.02 }
-    ).observe(track);
+    ).observe(viewport);
   } else {
     isVisible = true;
-    rafId = requestAnimationFrame(tickLoop);
+    rafId = requestAnimationFrame(tick);
   }
 
-  track.addEventListener('scroll', updateControls, { passive: true });
-  window.addEventListener('resize', updateControls, { passive: true });
+  window.addEventListener('resize', () => {
+    measureGeometry();
+    renderFrame(0);
+  }, { passive: true });
+
+  measureGeometry();
   syncGlideButton();
-  updateControls();
+  renderFrame(0);
 }
