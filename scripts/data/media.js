@@ -189,12 +189,11 @@ export function renderMediaSlot(slug, label, options = {}) {
           class="media-slot__asset"
           src="${entry.src}"
           alt="${escapeAttr(entry.alt)}"
-          loading="lazy"
+          loading="${isLab ? 'eager' : 'lazy'}"
           decoding="async"
           width="${width}"
           height="${height}"
-          data-parallax="${parallaxSpeed}"
-          data-parallax-scale
+          ${isLab ? '' : `data-parallax="${parallaxSpeed}" data-parallax-scale`}
         >
       </div>
     `;
@@ -209,12 +208,11 @@ export function renderMediaSlot(slug, label, options = {}) {
           class="media-slot__asset"
           src="${entry.artSrc}"
           alt="${escapeAttr(entry.alt)}"
-          loading="lazy"
+          loading="${isLab ? 'eager' : 'lazy'}"
           decoding="async"
           width="${width}"
           height="${height}"
-          data-parallax="${parallaxSpeed}"
-          data-parallax-scale
+          ${isLab ? '' : `data-parallax="${parallaxSpeed}" data-parallax-scale`}
         >
       </div>
     `;
