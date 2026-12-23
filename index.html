@@ -46,42 +46,68 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- First-Visit Architectural Split-Curtain Preloader -->
+  <!-- First-Visit 6-Blade Architectural 3D Boot Preloader -->
   <div class="intro-shutter" id="intro-shutter" aria-hidden="true">
-    <div class="intro-shutter__pane intro-shutter__pane--top"></div>
-    <div class="intro-shutter__pane intro-shutter__pane--bottom"></div>
+    <div class="intro-blades">
+      <div class="intro-blade" style="--blade-i: 0"></div>
+      <div class="intro-blade" style="--blade-i: 1"></div>
+      <div class="intro-blade" style="--blade-i: 2"></div>
+      <div class="intro-blade" style="--blade-i: 3"></div>
+      <div class="intro-blade" style="--blade-i: 4"></div>
+      <div class="intro-blade" style="--blade-i: 5"></div>
+    </div>
+
+    <canvas id="intro-boot-canvas" class="intro-shutter__canvas"></canvas>
+
     <div class="intro-shutter__hud">
-      <div class="intro-shutter__frame">
-        <span class="intro-shutter__corner intro-shutter__corner--tl"></span>
-        <span class="intro-shutter__corner intro-shutter__corner--tr"></span>
-        <span class="intro-shutter__corner intro-shutter__corner--bl"></span>
-        <span class="intro-shutter__corner intro-shutter__corner--br"></span>
-
-        <div class="intro-shutter__logo-wrap">
-          <svg class="intro-shutter__svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <rect class="intro-svg__frame" x="4" y="4" width="56" height="56" rx="12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
-            <path class="intro-svg__l" d="M18 16V46H46" stroke="currentColor" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
-            <path class="intro-svg__x1" d="M29 18L46 35" stroke="currentColor" stroke-width="3.8" stroke-linecap="square"/>
-            <path class="intro-svg__x2" d="M46 18L29 35" stroke="#5B9BFF" stroke-width="3.8" stroke-linecap="square"/>
-            <rect class="intro-svg__node" x="42.5" y="42.5" width="7" height="7" fill="#5B9BFF"/>
-          </svg>
+      <div class="intro-shutter__top">
+        <div class="intro-shutter__identity">
+          <div class="intro-shutter__logo-wrap">
+            <svg class="intro-shutter__svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect class="intro-svg__frame" x="4" y="4" width="56" height="56" rx="12" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.5"/>
+              <path class="intro-svg__l" d="M18 16V46H46" stroke="currentColor" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+              <path class="intro-svg__x1" d="M29 18L46 35" stroke="currentColor" stroke-width="3.8" stroke-linecap="square"/>
+              <path class="intro-svg__x2" d="M46 18L29 35" stroke="#5B9BFF" stroke-width="3.8" stroke-linecap="square"/>
+              <rect class="intro-svg__node" x="42.5" y="42.5" width="7" height="7" fill="#5B9BFF"/>
+            </svg>
+          </div>
+          <div class="intro-shutter__brand">
+            <span class="intro-shutter__name">H. S. NAM BÌNH</span>
+            <span class="intro-shutter__role">@LAZZEREX · SYSTEMS &amp; FULL-STACK</span>
+          </div>
         </div>
 
-        <div class="intro-shutter__brand">
-          <span class="intro-shutter__name">H. S. NAM BÌNH</span>
-          <span class="intro-shutter__role">SYSTEMS &amp; FULL-STACK ARCHITECTURE</span>
-        </div>
-
-        <div class="intro-shutter__telemetry">
-          <div class="intro-shutter__row">
-            <span class="intro-shutter__stage" id="intro-stage-label">01 / WEB &amp; APP</span>
-            <span class="intro-shutter__pct" id="intro-pct">000%</span>
-          </div>
-          <div class="intro-shutter__track">
-            <div class="intro-shutter__bar" id="intro-progress-bar"></div>
-          </div>
+        <div class="intro-shutter__coords">
+          <span class="intro-shutter__stage" id="intro-stage-label">04 / KERNEL &amp; eBPF</span>
+          <span class="intro-shutter__geo">10.8231°N · 106.6297°E · HCMC</span>
         </div>
       </div>
+
+      <div class="intro-shutter__log" id="intro-log">
+        <span class="intro-log__line" data-log-idx="0">[0.014] boot x86_64::rustrial_kernel</span>
+        <span class="intro-log__line" data-log-idx="1">[0.210] attach ebpf::tracelet_ringbuf</span>
+        <span class="intro-log__line" data-log-idx="2">[0.440] mount lsm::pebbledb_sst</span>
+        <span class="intro-log__line" data-log-idx="3">[0.680] bind l4::aegis_tokio_plane</span>
+        <span class="intro-log__line" data-log-idx="4">[0.920] hydrate web::wordrush_edge</span>
+      </div>
+
+      <div class="intro-shutter__bottom">
+        <div class="intro-shutter__layers" id="intro-layers">
+          <span class="intro-layer-pip" data-boot-pip="0"><i></i>04 KERNEL</span>
+          <span class="intro-layer-pip" data-boot-pip="1"><i></i>03 STORAGE</span>
+          <span class="intro-layer-pip" data-boot-pip="2"><i></i>02 PROXY</span>
+          <span class="intro-layer-pip" data-boot-pip="3"><i></i>01 WEB</span>
+        </div>
+
+        <div class="intro-shutter__counter">
+          <span class="intro-shutter__pct" id="intro-pct">00</span>
+          <span class="intro-shutter__unit">%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="intro-shutter__track">
+      <div class="intro-shutter__bar" id="intro-progress-bar"></div>
     </div>
   </div>
 
@@ -410,8 +436,9 @@
           <a id="sandbox-repo-link" href="https://github.com/lazzerex/aegis" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--pill" data-magnetic>Inspect Aegis Repo</a>
         </div>
 
-        <div class="sandbox-section__stage" data-reveal data-reveal-delay="1">
+        <div class="sandbox-section__stage" data-sandbox-tilt data-reveal data-reveal-delay="1">
           <div class="sandbox-tabs" id="sandbox-tablist" role="tablist" aria-label="Interactive system simulations">
+            <span class="sandbox-tabs__indicator" id="sandbox-tab-indicator" aria-hidden="true"></span>
             <button
               type="button"
               class="sandbox-tab"
@@ -490,7 +517,9 @@
                   <span>Policy: <strong id="sim-policy-label">Round Robin</strong></span>
                   <span>Routed: <strong id="sim-routed">0</strong></span>
                   <span>Dropped (503): <strong id="sim-dropped">0</strong></span>
+                  <span>Avg Lat: <strong id="sim-latency">1.2ms</strong></span>
                 </div>
+                <p class="sandbox__live-line" id="sim-live-log" role="status" aria-live="polite">Aegis L4 plane online · forwarding TCP:443 via Round Robin.</p>
               </div>
             </div>
           </div>
@@ -617,7 +646,9 @@
         </div>
       </div>
 
-      <div class="lab-track" id="lab-track" tabindex="0" data-cursor="DRAG" aria-label="Systems and tooling projects gallery"></div>
+      <div class="lab-viewport" id="lab-viewport" tabindex="0" data-cursor="DRAG" aria-label="Systems and tooling projects gallery">
+        <div class="lab-rail" id="lab-track"></div>
+      </div>
     </section>
 
     <!-- 06. ENGINEERING ARCHIVE -->
@@ -673,19 +704,19 @@
           <div class="portrait-frame" id="portrait-frame"></div>
 
           <div class="about-rail__facts">
-            <div class="fact-cell">
+            <div class="fact-cell" data-reveal data-reveal-delay="0">
               <span class="fact-cell__label">NAME</span>
               <span class="fact-cell__value">H. S. Nam Bình</span>
             </div>
-            <div class="fact-cell">
+            <div class="fact-cell" data-reveal data-reveal-delay="1">
               <span class="fact-cell__label">HANDLE</span>
               <span class="fact-cell__value">@lazzerex</span>
             </div>
-            <div class="fact-cell">
+            <div class="fact-cell" data-reveal data-reveal-delay="2">
               <span class="fact-cell__label">PRIMARY</span>
               <span class="fact-cell__value">Go · Rust · TS</span>
             </div>
-            <div class="fact-cell">
+            <div class="fact-cell" data-reveal data-reveal-delay="3">
               <span class="fact-cell__label">INTERESTS</span>
               <span class="fact-cell__value">OS · OSS · Music</span>
             </div>
@@ -699,15 +730,27 @@
           </h2>
 
           <div class="about-story">
-            <p>
+            <p data-reveal>
               I am H. S. Nam Bình, a full-stack and systems developer who likes knowing what happens beneath the abstraction layer. I ship web products in Next.js, Vue, Laravel, and Go, and I spend my deep-dive hours writing Rust kernels, eBPF Linux tracers, LSM-tree storage engines, and terminal editors.
             </p>
-            <p class="muted">
+            <p class="muted" data-reveal data-reveal-delay="1">
               Most of my projects start from a concrete engineering question: how does a Layer 4 proxy coordinate circuit breakers across two runtimes, how does a storage engine compact SSTables without external crates, or how can a coding agent keep a human strictly in control of every diff.
             </p>
-            <p class="muted">
+            <p class="muted" data-reveal data-reveal-delay="2">
               Outside code, I write on my blog about technology, science, and culture, and collect song lyrics from Sakurazaka46, Porter Robinson, Official HIGE Dandism, Sakanaction, Yorushika, and Haruka Nakamura.
             </p>
+          </div>
+
+          <div class="about-span" id="about-span" data-reveal aria-label="Engineering stack depth from kernel to web">
+            <div class="about-span__track" aria-hidden="true">
+              <span class="about-span__fill"></span>
+            </div>
+            <div class="about-span__nodes">
+              <span class="about-span__node is-lit" data-span-idx="0"><span class="mono">01</span> Systems &amp; Kernel</span>
+              <span class="about-span__node" data-span-idx="1"><span class="mono">02</span> Full-Stack UI</span>
+              <span class="about-span__node" data-span-idx="2"><span class="mono">03</span> Backend &amp; Data</span>
+              <span class="about-span__node" data-span-idx="3"><span class="mono">04</span> Tooling &amp; Mobile</span>
+            </div>
           </div>
 
           <div class="capability-grid" id="capability-grid"></div>
@@ -800,6 +843,7 @@
         <a class="inline-link" href="https://www.youtube.com/@lazzerex8779" target="_blank" rel="noopener noreferrer">YouTube</a>
         <a class="inline-link" href="https://digital-labs-nine.vercel.app/" target="_blank" rel="noopener noreferrer">Digital Labs</a>
         <a class="inline-link" href="mailto:nambinh236@gmail.com">Email</a>
+        <button type="button" id="replay-boot-btn" class="inline-link inline-link--btn">Replay Boot</button>
       </nav>
     </div>
   </footer>
