@@ -145,9 +145,11 @@ function renderPortraitSlot() {
     <div class="portrait-editorial">
       <div class="portrait-editorial__top">
         <span>H. S. NAM BÌNH</span>
-        <span>HCMC · ICT</span>
+        <span id="portrait-coords">X:050 Y:050</span>
       </div>
       <div class="portrait-editorial__plate">
+        <span class="portrait-crosshair portrait-crosshair--x" aria-hidden="true"></span>
+        <span class="portrait-crosshair portrait-crosshair--y" aria-hidden="true"></span>
         <span class="portrait-editorial__scan" aria-hidden="true"></span>
         <span class="portrait-editorial__corner portrait-editorial__corner--tl" aria-hidden="true"></span>
         <span class="portrait-editorial__corner portrait-editorial__corner--tr" aria-hidden="true"></span>
@@ -161,7 +163,7 @@ function renderPortraitSlot() {
           height="144"
           loading="lazy"
         >
-        <p class="portrait-editorial__monogram" aria-hidden="true">LX / 05</p>
+        <p class="portrait-editorial__monogram" aria-hidden="true">LX / 05 · ACTIVE</p>
       </div>
       <div class="portrait-editorial__caption">
         <span>@LAZZEREX</span>
@@ -169,6 +171,31 @@ function renderPortraitSlot() {
       </div>
     </div>
   `;
+
+  if (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    const coordsEl = document.getElementById('portrait-coords');
+    const plate = container.querySelector('.portrait-editorial__plate');
+    if (plate) {
+      plate.addEventListener('pointermove', (e) => {
+        const rect = plate.getBoundingClientRect();
+        const px = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+        const py = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+        plate.style.setProperty('--cx', `${px.toFixed(1)}%`);
+        plate.style.setProperty('--cy', `${py.toFixed(1)}%`);
+        plate.classList.add('is-tracking');
+        if (coordsEl) {
+          coordsEl.textContent = `X:${String(Math.round(px)).padStart(3, '0')} Y:${String(Math.round(py)).padStart(3, '0')}`;
+        }
+      });
+      plate.addEventListener('pointerleave', () => {
+        plate.classList.remove('is-tracking');
+        if (coordsEl) coordsEl.textContent = 'X:050 Y:050';
+      });
+    }
+  }
 }
 
 function renderCapabilities(domains, onFilterArchive) {
@@ -179,12 +206,13 @@ function renderCapabilities(domains, onFilterArchive) {
       (d, idx) => `
       <article
         class="capability-card"
+        data-cap-idx="${idx}"
         data-reveal
         data-reveal-delay="${idx % 2}"
         data-spotlight
-        data-parallax="${idx % 2 === 0 ? '0.07' : '-0.07'}"
-        data-parallax-desktop
+        data-tilt
       >
+        <span class="capability-card__watermark" aria-hidden="true">${d.index}</span>
         <div class="capability-card__head">
           <h3>${d.title}</h3>
           <span class="capability-card__idx">${d.index}</span>
@@ -193,7 +221,7 @@ function renderCapabilities(domains, onFilterArchive) {
           ${d.tools
             .map(
               (t, cIdx) => `
-              <li style="--chip-i: ${cIdx}">
+              <li style="--chip-i: ${cIdx}" data-chip-pos="${cIdx}">
                 <button
                   type="button"
                   class="stack-tag stack-tag--btn"
@@ -219,16 +247,47 @@ function renderCapabilities(domains, onFilterArchive) {
     });
   });
 
-  // Pointer-reactive subtle cobalt radial spotlight on desktop fine pointers
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    container.querySelectorAll('[data-spotlight]').forEach((card) => {
+  // Sync About Stack-Span Architecture Depth Bar on card hover/focus
+  const spanEl = document.getElementById('about-span');
+  const spanNodes = spanEl ? Array.from(spanEl.querySelectorAll('[data-span-idx]')) : [];
+  const highlightSpan = (idx) => {
+    if (!spanEl) return;
+    spanEl.style.setProperty('--span-progress', String((idx + 1) / Math.max(1, domains.length)));
+    spanNodes.forEach((n, i) => {
+      n.classList.toggle('is-lit', i <= idx);
+      n.classList.toggle('is-focus', i === idx);
+    });
+  };
+
+  // Interactive neighboring chip wave & pointer border trace on fine pointers
+  const finePointer =
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  container.querySelectorAll('.capability-card').forEach((card, idx) => {
+    card.addEventListener('pointerenter', () => highlightSpan(idx));
+    card.addEventListener('focusin', () => highlightSpan(idx));
+
+    if (finePointer) {
       card.addEventListener('pointermove', (e) => {
         const rect = card.getBoundingClientRect();
         card.style.setProperty('--mx', `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
         card.style.setProperty('--my', `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
       });
-    });
-  }
+
+      const items = Array.from(card.querySelectorAll('.stack-list li'));
+      items.forEach((li, pos) => {
+        li.addEventListener('pointerenter', () => {
+          items.forEach((other, oIdx) => {
+            other.classList.toggle('is-chip-neighbor', Math.abs(oIdx - pos) === 1);
+          });
+        });
+      });
+      card.addEventListener('pointerleave', () => {
+        items.forEach((other) => other.classList.remove('is-chip-neighbor'));
+      });
+    }
+  });
 }
 
 function initCopyButtons() {
