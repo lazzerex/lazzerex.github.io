@@ -11,6 +11,14 @@
  * 8. Spring-damped 3D tilt, magnetic buttons, desktop cursor follower & live HCMC clock
  */
 
+let replayBootHandler = null;
+
+export function replayIntroBoot() {
+  if (typeof replayBootHandler === 'function') {
+    replayBootHandler();
+  }
+}
+
 export function initMotionEngine() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -26,6 +34,7 @@ export function initMotionEngine() {
   if (prefersReduced) return;
 
   initParallaxLoop();
+  initSandboxTilt();
 
   if (finePointer) {
     initSmoothWheelScroll();
@@ -36,14 +45,257 @@ export function initMotionEngine() {
 }
 
 /**
- * First-visit Architectural Split-Curtain Preloader:
- * - Draws the minimal geometric logo strokes via SVG dashoffset
- * - Counts 00 -> 100% with real stack stage indicators (WEB -> PROXY -> STORAGE -> KERNEL)
- * - Opens top & bottom machined shutters cleanly into the Hero split-line reveal
+ * Full-Viewport 6-Blade Architectural 3D Canvas Boot Preloader:
+ * - Renders a live 3D isometric wireframe assembly of the 4 system layers (Kernel -> Web)
+ * - Streams kernel-to-web boot telemetry, monumental 00->100 counter, and 4 layer lock LEDs
+ * - Opens 6 vertical milled slate blades in a staggered wave revealing the live Hero
  */
 function initIntroShutter(prefersReduced) {
   const shutter = document.getElementById('intro-shutter');
   if (!shutter) return;
+
+  const canvas = document.getElementById('intro-boot-canvas');
+  const pctEl = document.getElementById('intro-pct');
+  const barEl = document.getElementById('intro-progress-bar');
+  const stageEl = document.getElementById('intro-stage-label');
+  const logLines = Array.from(document.querySelectorAll('#intro-log .intro-log__line'));
+  const layerPips = Array.from(document.querySelectorAll('[data-boot-pip]'));
+  const stages = ['04 / KERNEL & eBPF', '03 / STORAGE & CLI', '02 / PROXY & API', '01 / WEB & APP'];
+
+  let bootRaf = 0;
+  let liftTimer = 0;
+  let hideTimer = 0;
+
+  const drawBootCanvas = (progress, now) => {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const scale = Math.min(w, h) * 0.24;
+
+    // 1. Subtle architectural crosshair axes & calibration ticks
+    ctx.save();
+    ctx.strokeStyle = 'rgba(243, 245, 248, 0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - scale * 1.9, cy);
+    ctx.lineTo(cx + scale * 1.9, cy);
+    ctx.moveTo(cx, cy - scale * 1.45);
+    ctx.lineTo(cx, cy + scale * 1.45);
+    ctx.stroke();
+
+    // Precision outer reticle ring locking inward as progress climbs
+    const ringR = scale * (1.55 - progress * 0.32);
+    ctx.strokeStyle = 'rgba(91, 155, 255, 0.22)';
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Rotating calibration ticks on reticle
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2 + progress * 0.55;
+      const x1 = cx + Math.cos(ang) * (ringR - 8);
+      const y1 = cy + Math.sin(ang) * (ringR - 8);
+      const x2 = cx + Math.cos(ang) * (ringR + 8);
+      const y2 = cy + Math.sin(ang) * (ringR + 8);
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(91, 155, 255, 0.55)' : 'rgba(243, 245, 248, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // 2. Central vertical Cobalt data spine
+    const spineTop = cy - scale * 0.85;
+    const spineBot = cy + scale * 0.85;
+    ctx.strokeStyle = 'rgba(91, 155, 255, 0.28)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(cx, spineBot);
+    ctx.lineTo(cx, spineBot - (spineBot - spineTop) * progress);
+    ctx.stroke();
+
+    // 3. 4 Isometric Wireframe Architecture Plates assembling from Kernel (bottom) -> Web (top)
+    const labels = ['04 // KERNEL', '03 // STORAGE', '02 // PROXY', '01 // WEB'];
+    const plateW = scale * 1.05;
+    const plateH = scale * 0.44;
+    const spacing = scale * 0.42;
+
+    for (let i = 0; i < 4; i++) {
+      const layerStart = i * 0.2;
+      const local = Math.min(1, Math.max(0, (progress - layerStart) / 0.28));
+      if (local <= 0) continue;
+
+      const eased = 1 - Math.pow(1 - local, 3);
+      const targetY = cy + spacing * 1.5 - i * spacing;
+      const y = targetY + (1 - eased) * 44;
+      const pw = plateW * (0.86 + 0.14 * eased);
+      const ph = plateH * (0.86 + 0.14 * eased);
+      const isTop = i === 3;
+      const activeLayer = Math.min(3, Math.floor(progress * 4)) === i;
+
+      // Isometric diamond corners
+      const topPt = { x: cx, y: y - ph };
+      const rightPt = { x: cx + pw, y };
+      const botPt = { x: cx, y: y + ph };
+      const leftPt = { x: cx - pw, y };
+
+      ctx.beginPath();
+      ctx.moveTo(topPt.x, topPt.y);
+      ctx.lineTo(rightPt.x, rightPt.y);
+      ctx.lineTo(botPt.x, botPt.y);
+      ctx.lineTo(leftPt.x, leftPt.y);
+      ctx.closePath();
+
+      ctx.fillStyle = activeLayer
+        ? `rgba(91, 155, 255, ${(0.14 * eased).toFixed(3)})`
+        : `rgba(18, 22, 31, ${(0.72 * eased).toFixed(3)})`;
+      ctx.fill();
+
+      ctx.strokeStyle = activeLayer || isTop
+        ? `rgba(91, 155, 255, ${(0.92 * eased).toFixed(3)})`
+        : `rgba(243, 245, 248, ${(0.34 * eased).toFixed(3)})`;
+      ctx.lineWidth = activeLayer ? 1.7 : 1.1;
+      ctx.stroke();
+
+      // Internal blueprint cross-grid lines on each isometric plate
+      ctx.strokeStyle = `rgba(243, 245, 248, ${(0.09 * eased).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo((topPt.x + leftPt.x) * 0.5, (topPt.y + leftPt.y) * 0.5);
+      ctx.lineTo((rightPt.x + botPt.x) * 0.5, (rightPt.y + botPt.y) * 0.5);
+      ctx.moveTo((topPt.x + rightPt.x) * 0.5, (topPt.y + rightPt.y) * 0.5);
+      ctx.lineTo((leftPt.x + botPt.x) * 0.5, (leftPt.y + botPt.y) * 0.5);
+      ctx.stroke();
+
+      // Corner vertex squares
+      const pts = [topPt, rightPt, botPt, leftPt];
+      ctx.fillStyle = activeLayer ? '#5B9BFF' : 'rgba(243, 245, 248, 0.55)';
+      pts.forEach((pt) => {
+        ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+      });
+
+      // Layer callout tag on right side (desktop/tablet)
+      if (w >= 640) {
+        ctx.strokeStyle = activeLayer ? 'rgba(91, 155, 255, 0.7)' : 'rgba(243, 245, 248, 0.2)';
+        ctx.beginPath();
+        ctx.moveTo(rightPt.x + 6, rightPt.y);
+        ctx.lineTo(rightPt.x + 32, rightPt.y);
+        ctx.stroke();
+
+        ctx.font = '600 10px "IBM Plex Mono", monospace';
+        ctx.fillStyle = activeLayer ? '#5B9BFF' : `rgba(152, 162, 179, ${(0.85 * eased).toFixed(2)})`;
+        ctx.fillText(labels[i], rightPt.x + 38, rightPt.y + 3);
+      }
+    }
+
+    // Traveling Emerald/Cobalt telemetry pulse ascending the central spine
+    const pulseT = (now * 0.0022) % 1;
+    const py = spineBot - (spineBot - spineTop) * pulseT * progress;
+    ctx.fillStyle = '#34D399';
+    ctx.fillRect(cx - 2.5, py - 6, 5, 12);
+
+    ctx.restore();
+  };
+
+  const runBootSequence = (forceReplay = false) => {
+    if (bootRaf) cancelAnimationFrame(bootRaf);
+    if (liftTimer) clearTimeout(liftTimer);
+    if (hideTimer) clearTimeout(hideTimer);
+
+    if (prefersReduced && !forceReplay) {
+      shutter.hidden = true;
+      return;
+    }
+
+    if (forceReplay) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      shutter.classList.remove('is-lifted');
+      shutter.hidden = false;
+      document.documentElement.removeAttribute('data-intro');
+      // Restart SVG stroke animations cleanly
+      shutter.querySelectorAll('.intro-shutter__svg path, .intro-shutter__svg rect').forEach((node) => {
+        node.style.animation = 'none';
+        void node.getBoundingClientRect();
+        node.style.animation = '';
+      });
+    }
+
+    logLines.forEach((l) => l.classList.remove('is-active'));
+    layerPips.forEach((p) => p.classList.remove('is-locked'));
+
+    try {
+      sessionStorage.setItem('lazzerex_intro_seen', '1');
+    } catch {
+      // Ignore restricted storage contexts
+    }
+
+    const duration = 1120;
+    let start = null;
+
+    const animateBoot = (now) => {
+      if (start === null) start = now;
+      const raw = Math.min(1, Math.max(0, (now - start) / duration));
+      const eased = 1 - Math.pow(1 - raw, 3);
+      const pct = Math.round(eased * 100);
+
+      if (pctEl) pctEl.textContent = String(pct).padStart(2, '0');
+      if (barEl) barEl.style.transform = `scaleX(${eased.toFixed(3)})`;
+      if (stageEl) {
+        const idx = Math.max(0, Math.min(stages.length - 1, Math.floor(eased * stages.length)));
+        stageEl.textContent = stages[idx];
+      }
+
+      // Reveal boot telemetry lines & layer lock LEDs progressively
+      logLines.forEach((line, idx) => {
+        if (raw >= idx * 0.17) line.classList.add('is-active');
+      });
+      layerPips.forEach((pip, idx) => {
+        if (raw >= idx * 0.22 + 0.08) pip.classList.add('is-locked');
+      });
+
+      drawBootCanvas(eased, now);
+
+      if (raw < 1) {
+        bootRaf = requestAnimationFrame(animateBoot);
+        return;
+      }
+
+      // Trigger staggered 6-blade vertical domino reveal into the live Hero
+      liftTimer = window.setTimeout(() => {
+        shutter.classList.add('is-lifted');
+        document.documentElement.setAttribute('data-intro', 'done');
+        triggerHeroVisible();
+      }, 140);
+
+      hideTimer = window.setTimeout(() => {
+        shutter.hidden = true;
+      }, 1150);
+    };
+
+    bootRaf = requestAnimationFrame(animateBoot);
+  };
+
+  replayBootHandler = () => runBootSequence(true);
+
+  const replayBtn = document.getElementById('replay-boot-btn');
+  if (replayBtn) {
+    replayBtn.addEventListener('click', () => runBootSequence(true));
+  }
 
   const alreadyDone =
     prefersReduced ||
@@ -54,52 +306,7 @@ function initIntroShutter(prefersReduced) {
     return;
   }
 
-  try {
-    sessionStorage.setItem('lazzerex_intro_seen', '1');
-  } catch {
-    // Ignore restricted storage contexts
-  }
-
-  const pctEl = document.getElementById('intro-pct');
-  const barEl = document.getElementById('intro-progress-bar');
-  const stageEl = document.getElementById('intro-stage-label');
-  const stages = ['01 / WEB & APP', '02 / PROXY & API', '03 / STORAGE & CLI', '04 / KERNEL & eBPF'];
-
-  const duration = 780;
-  let start = null;
-
-  const animateBoot = (now) => {
-    if (start === null) start = now;
-    const raw = Math.min(1, Math.max(0, (now - start) / duration));
-    // Cubic ease-out for crisp deceleration near 100%
-    const eased = 1 - Math.pow(1 - raw, 3);
-    const pct = Math.round(eased * 100);
-
-    if (pctEl) pctEl.textContent = `${String(pct).padStart(3, '0')}%`;
-    if (barEl) barEl.style.transform = `scaleX(${eased.toFixed(3)})`;
-    if (stageEl) {
-      const idx = Math.max(0, Math.min(stages.length - 1, Math.floor(eased * stages.length)));
-      stageEl.textContent = stages[idx];
-    }
-
-    if (raw < 1) {
-      requestAnimationFrame(animateBoot);
-      return;
-    }
-
-    // Open split-curtain shutters into the Hero
-    window.setTimeout(() => {
-      shutter.classList.add('is-lifted');
-      document.documentElement.setAttribute('data-intro', 'done');
-      triggerHeroVisible();
-    }, 110);
-
-    window.setTimeout(() => {
-      shutter.hidden = true;
-    }, 900);
-  };
-
-  requestAnimationFrame(animateBoot);
+  runBootSequence(false);
 }
 
 function triggerHeroVisible() {
@@ -556,6 +763,45 @@ function initParallaxLoop() {
       const scale = el.hasAttribute('data-parallax-scale') ? ' scale(1.08)' : '';
       el.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)${scale}`;
     });
+  };
+
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
+}
+
+/**
+ * Scroll-linked 3D perspective lock-in for Section 02 Interactive Sandbox workbench.
+ * Tilts gracefully into orthographic plane as it enters center viewport, bi-directionally.
+ */
+function initSandboxTilt() {
+  const stage = document.querySelector('[data-sandbox-tilt]');
+  if (!stage) return;
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (window.innerWidth < 768) {
+      stage.style.transform = '';
+      return;
+    }
+    const rect = stage.getBoundingClientRect();
+    const vh = window.innerHeight;
+    if (rect.bottom < -120 || rect.top > vh + 120) return;
+
+    const progress = Math.min(1, Math.max(0, (vh * 0.94 - rect.top) / (vh * 0.52)));
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const rx = (1 - eased) * 8.5;
+    const ty = (1 - eased) * 18;
+    const sc = 0.965 + eased * 0.035;
+    stage.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) translate3d(0, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
   };
 
   const onScroll = () => {
