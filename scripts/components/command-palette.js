@@ -4,6 +4,7 @@
  */
 
 import { copyText } from './lyric-deck.js';
+import { replayIntroBoot } from './motion-engine.js';
 
 export function initCommandPalette({ flagshipProjects, labProjects, onOpenDrawer, onSelectSandboxTab, onFilterArchive }) {
   const openBtn = document.getElementById('cmdk-open');
@@ -51,6 +52,13 @@ export function initCommandPalette({ flagshipProjects, labProjects, onOpenDrawer
       hint: 'Theme',
       keywords: 'color mode obsidian paper',
       run: () => document.getElementById('theme-toggle')?.click()
+    },
+    {
+      group: 'Quick Actions',
+      label: 'Replay Architectural Boot Sequence',
+      hint: 'Preloader',
+      keywords: 'loading screen intro shutter animation boot',
+      run: () => replayIntroBoot()
     },
     {
       group: 'Quick Actions',
