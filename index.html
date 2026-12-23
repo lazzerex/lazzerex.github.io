@@ -1,920 +1,884 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lazzerex - Developer & Game Creator</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>H. S. Nam Bình (Lazzerex) | Full-Stack &amp; Systems Developer</title>
+  <meta name="description" content="Personal portfolio of H. S. Nam Bình (Lazzerex): Full-Stack and Systems Developer building with Go, Rust, TypeScript, and Laravel across networking, storage, Linux observability, and web applications.">
+  <meta name="author" content="H. S. Nam Bình">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <meta property="og:title" content="H. S. Nam Bình (Lazzerex) | Full-Stack & Systems Developer">
+  <meta property="og:description" content="Engineering software from web products to kernel space: L4 proxies, eBPF observability, LSM-tree storage, Rust editors, and real-time full-stack apps.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/art/og-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/art/og-cover.webp">
 
+  <!-- Prevent theme flash and skip repeat/reduced-motion intro shutter before first paint -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('lazzerex_theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || sessionStorage.getItem('lazzerex_intro_seen') === '1') {
+          document.documentElement.setAttribute('data-intro', 'done');
+        }
+      } catch (e) {}
+    })();
+  </script>
 
+  <!-- Typography: Bricolage Grotesque, Instrument Serif Italic, Plus Jakarta Sans, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+  <!-- Modular Design System -->
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/motion.css">
 </head>
-
 <body>
-    <!-- Navigation -->
-    <nav>
-        <div class="nav-container">
-            <div class="logo">
-                <div class="logo-icon">LX</div>
-                <span class="logo-text">LazzereX</span>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- First-Visit Architectural Split-Curtain Preloader -->
+  <div class="intro-shutter" id="intro-shutter" aria-hidden="true">
+    <div class="intro-shutter__pane intro-shutter__pane--top"></div>
+    <div class="intro-shutter__pane intro-shutter__pane--bottom"></div>
+    <div class="intro-shutter__hud">
+      <div class="intro-shutter__frame">
+        <span class="intro-shutter__corner intro-shutter__corner--tl"></span>
+        <span class="intro-shutter__corner intro-shutter__corner--tr"></span>
+        <span class="intro-shutter__corner intro-shutter__corner--bl"></span>
+        <span class="intro-shutter__corner intro-shutter__corner--br"></span>
+
+        <div class="intro-shutter__logo-wrap">
+          <svg class="intro-shutter__svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect class="intro-svg__frame" x="4" y="4" width="56" height="56" rx="12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
+            <path class="intro-svg__l" d="M18 16V46H46" stroke="currentColor" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+            <path class="intro-svg__x1" d="M29 18L46 35" stroke="currentColor" stroke-width="3.8" stroke-linecap="square"/>
+            <path class="intro-svg__x2" d="M46 18L29 35" stroke="#5B9BFF" stroke-width="3.8" stroke-linecap="square"/>
+            <rect class="intro-svg__node" x="42.5" y="42.5" width="7" height="7" fill="#5B9BFF"/>
+          </svg>
+        </div>
+
+        <div class="intro-shutter__brand">
+          <span class="intro-shutter__name">H. S. NAM BÌNH</span>
+          <span class="intro-shutter__role">SYSTEMS &amp; FULL-STACK ARCHITECTURE</span>
+        </div>
+
+        <div class="intro-shutter__telemetry">
+          <div class="intro-shutter__row">
+            <span class="intro-shutter__stage" id="intro-stage-label">01 / WEB &amp; APP</span>
+            <span class="intro-shutter__pct" id="intro-pct">000%</span>
+          </div>
+          <div class="intro-shutter__track">
+            <div class="intro-shutter__bar" id="intro-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress__bar" id="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Contextual Desktop Cursor Follower -->
+  <div class="cursor-follower" id="cursor-follower" aria-hidden="true">
+    <span class="cursor-follower__label"></span>
+  </div>
+
+  <!-- 00. Sticky Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="H. S. Nam Bình, return to top">
+        <span class="brand__mark" aria-hidden="true">
+          <svg class="brand__svg" viewBox="0 0 32 32" fill="none">
+            <path d="M7.5 6.5V24.5H24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+            <path d="M14.5 7.5L24.5 17.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/>
+            <path d="M24.5 7.5L14.5 17.5" stroke="var(--brand-accent, var(--accent))" stroke-width="2.4" stroke-linecap="square"/>
+            <rect x="22.5" y="22.5" width="4" height="4" fill="var(--brand-accent, var(--accent))"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">H. S. Nam Bình</span>
+          <span class="brand__handle">@lazzerex</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="#work"><span class="nav-link__num">01</span>Work</a>
+        <a class="nav-link" href="#sandbox"><span class="nav-link__num">02</span>Sandbox</a>
+        <a class="nav-link" href="#lab"><span class="nav-link__num">03</span>Lab</a>
+        <a class="nav-link" href="#archive"><span class="nav-link__num">04</span>Archive</a>
+        <a class="nav-link" href="#about"><span class="nav-link__num">05</span>About</a>
+        <a class="nav-link" href="https://lazzerex-blog.vercel.app/" target="_blank" rel="noopener noreferrer">Blog</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="cmdk-open"
+          class="icon-btn cmdk-trigger"
+          aria-label="Open command palette"
+          aria-haspopup="dialog"
+          aria-controls="cmdk-dialog"
+        >
+          <span class="mono" id="cmdk-shortcut-hint">Ctrl K</span>
+        </button>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Switch color theme" aria-pressed="false"></button>
+        <a href="#contact" class="btn btn--cream btn--sm btn--pill header-cta" data-magnetic>Contact</a>
+        <button
+          type="button"
+          id="mobile-menu-open"
+          class="icon-btn mobile-menu-btn"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-sheet"
+        >
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-Over Navigation Sheet -->
+  <div class="mobile-sheet-backdrop" id="mobile-sheet-backdrop" aria-hidden="true"></div>
+  <aside
+    class="mobile-sheet"
+    id="mobile-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mobile navigation"
+    aria-hidden="true"
+  >
+    <div>
+      <div class="mobile-sheet__top">
+        <span class="mono" style="font-size: 0.78rem; color: var(--muted);">NAVIGATION</span>
+        <button type="button" id="mobile-menu-close" class="icon-btn" aria-label="Close navigation menu">Close</button>
+      </div>
+      <nav class="mobile-sheet__nav" aria-label="Mobile links">
+        <a class="mobile-sheet__link" href="#work"><span>Selected Work</span><span class="mono" style="font-size: 0.78rem; color: var(--muted);">01</span></a>
+        <a class="mobile-sheet__link" href="#sandbox"><span>L4 Proxy Sandbox</span><span class="mono" style="font-size: 0.78rem; color: var(--muted);">02</span></a>
+        <a class="mobile-sheet__link" href="#lab"><span>Systems Lab</span><span class="mono" style="font-size: 0.78rem; color: var(--muted);">03</span></a>
+        <a class="mobile-sheet__link" href="#archive"><span>Archive</span><span class="mono" style="font-size: 0.78rem; color: var(--muted);">04</span></a>
+        <a class="mobile-sheet__link" href="#about"><span>About &amp; Stack</span><span class="mono" style="font-size: 0.78rem; color: var(--muted);">05</span></a>
+        <a class="mobile-sheet__link" href="#lyrics"><span>Lyric Notebook</span><span class="mono" style="font-size: 0.78rem; color: var(--muted);">06</span></a>
+        <a class="mobile-sheet__link" href="https://lazzerex-blog.vercel.app/" target="_blank" rel="noopener noreferrer"><span>Blog</span><span class="mono" style="font-size: 0.78rem; color: var(--muted);">EXT</span></a>
+      </nav>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+      <a href="#contact" class="btn btn--primary btn--pill">Get in Touch</a>
+      <a href="https://github.com/lazzerex" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--pill">GitHub Profile</a>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <!-- 01. ARCHITECTURAL MIDNIGHT SLATE HERO -->
+    <section id="top" class="hero">
+      <div class="hero__backdrop" aria-hidden="true">
+        <div class="hero__scrim"></div>
+      </div>
+
+      <canvas id="hero-fluid-canvas" class="hero__fluid" aria-hidden="true"></canvas>
+
+      <div class="hero__brackets" aria-hidden="true">
+        <span class="bracket bracket--tl"></span>
+        <span class="bracket bracket--tr"></span>
+        <span class="bracket bracket--bl"></span>
+        <span class="bracket bracket--br"></span>
+      </div>
+
+      <div class="container hero__content">
+        <div class="hero__hud">
+          <div class="hero__hud-domains" aria-label="Engineering domains">
+            <span class="hero__hud-chip">SYSTEMS</span>
+            <span class="hero__hud-chip">NETWORKING</span>
+            <span class="hero__hud-chip">FULL-STACK</span>
+            <span class="hero__hud-chip">OBSERVABILITY</span>
+          </div>
+          <div class="hero__hud-right">
+            <span class="mono" data-hcmc-clock>HCMC · ICT</span>
+            <button
+              type="button"
+              id="hero-motion-toggle"
+              class="hero__motion-btn"
+              aria-pressed="false"
+              aria-label="Pause hero background motion"
+            >
+              Pause Motion
+            </button>
+          </div>
+        </div>
+
+        <div class="hero__main">
+          <div class="hero__left">
+            <h1 class="hero__title">
+              <span class="line-mask"><span data-split-line>Engineering software</span></span>
+              <span class="line-mask"><span data-split-line data-split-delay="1" class="serif-italic">from web products <span class="hero__title-accent">to kernel space.</span></span></span>
+            </h1>
+
+            <p class="hero__lead" data-reveal data-reveal-delay="1">
+              H. S. Nam Bình (@lazzerex). Full-Stack &amp; Systems Developer building production web apps, Go &amp; Rust infrastructure, eBPF tracers, and bare-metal experiments.
+            </p>
+
+            <div class="hero__actions" data-reveal data-reveal-delay="2">
+              <a href="#work" class="btn btn--cream btn--pill" data-magnetic>Inspect Flagship Work</a>
+              <a href="#sandbox" class="btn btn--stage-outline btn--pill" data-magnetic>Try Live Sandboxes</a>
             </div>
 
-            </footer>
+            <div class="hero-layer-rail" role="group" aria-label="Explore architecture layers from web to kernel" data-reveal data-reveal-delay="2">
+              <button type="button" class="hero-layer-btn is-active" data-hero-layer-btn="0" aria-pressed="true">
+                <span class="mono hero-layer-btn__num">01</span>
+                <span class="hero-layer-btn__label">Web &amp; App</span>
+              </button>
+              <button type="button" class="hero-layer-btn" data-hero-layer-btn="1" aria-pressed="false">
+                <span class="mono hero-layer-btn__num">02</span>
+                <span class="hero-layer-btn__label">Proxy &amp; API</span>
+              </button>
+              <button type="button" class="hero-layer-btn" data-hero-layer-btn="2" aria-pressed="false">
+                <span class="mono hero-layer-btn__num">03</span>
+                <span class="hero-layer-btn__label">Storage &amp; CLI</span>
+              </button>
+              <button type="button" class="hero-layer-btn" data-hero-layer-btn="3" aria-pressed="false">
+                <span class="mono hero-layer-btn__num">04</span>
+                <span class="hero-layer-btn__label">Kernel &amp; eBPF</span>
+              </button>
+            </div>
+          </div>
 
-            <script src="main.js"></script>
+          <div class="hero__stage" id="hero-stack-stage" data-active-layer="0" data-reveal data-reveal-delay="1">
+            <div class="iso-scene" aria-label="Interactive 3D architectural stack from web layer to kernel space">
+              <div class="iso-rig">
+                <div class="iso-spine" aria-hidden="true">
+                  <span class="iso-spine__pulse"></span>
+                </div>
+
+                <button
+                  type="button"
+                  class="iso-plate iso-plate--0 is-active"
+                  data-hero-plate="0"
+                  data-cursor="INSPECT"
+                  aria-pressed="true"
+                  aria-label="Layer 01 Web and Product: WordRush and Yoga-NLS. Click to inspect."
+                >
+                  <span class="iso-plate__bar"><span>01 // WEB &amp; APP</span><span>NEXT.JS · VUE</span></span>
+                  <img src="assets/art/wordrush-artwork.webp" alt="WordRush live typing duel web application" width="640" height="400" loading="eager" fetchpriority="high">
+                </button>
+
+                <button
+                  type="button"
+                  class="iso-plate iso-plate--1"
+                  data-hero-plate="1"
+                  data-cursor="INSPECT"
+                  aria-pressed="false"
+                  aria-label="Layer 02 Proxy and Data Plane: Aegis L4 Proxy. Click to inspect."
+                >
+                  <span class="iso-plate__bar"><span>02 // PROXY &amp; API</span><span>GO · RUST TOKIO</span></span>
+                  <img src="assets/art/aegis-artwork.webp" alt="Aegis Grafana and Prometheus telemetry dashboard" width="640" height="400" loading="eager">
+                </button>
+
+                <button
+                  type="button"
+                  class="iso-plate iso-plate--2"
+                  data-hero-plate="2"
+                  data-cursor="INSPECT"
+                  aria-pressed="false"
+                  aria-label="Layer 03 Storage and Tooling: PebbleDB and Shizu. Click to inspect."
+                >
+                  <span class="iso-plate__bar"><span>03 // STORAGE &amp; CLI</span><span>LSM · TREE-SITTER</span></span>
+                  <img src="assets/art/shizu-artwork.webp" alt="Shizu single-binary Rust terminal editor" width="640" height="400" loading="eager">
+                </button>
+
+                <button
+                  type="button"
+                  class="iso-plate iso-plate--3"
+                  data-hero-plate="3"
+                  data-cursor="INSPECT"
+                  aria-pressed="false"
+                  aria-label="Layer 04 Kernel and eBPF: Rustrial OS and Tracelet. Click to inspect."
+                >
+                  <span class="iso-plate__bar"><span>04 // KERNEL &amp; eBPF</span><span>x86-64 · LIBBPF</span></span>
+                  <img src="assets/art/rustrial-artwork.webp" alt="Rustrial OS live web showcase and bare-metal boot sequence" width="640" height="400" loading="eager">
+                </button>
+              </div>
+            </div>
+
+            <div class="layer-inspector" aria-live="polite">
+              <div class="layer-inspector__thumb">
+                <img id="hero-inspector-img" src="assets/art/wordrush-artwork.webp" alt="WordRush live typing duel web application" width="128" height="80" loading="eager">
+              </div>
+              <div class="layer-inspector__info">
+                <span class="mono layer-inspector__plane" id="hero-inspector-plane">LAYER 01 / WEB &amp; PRODUCT</span>
+                <strong class="layer-inspector__title" id="hero-inspector-title">WordRush &amp; Yoga-NLS</strong>
+                <span class="mono layer-inspector__stack" id="hero-inspector-stack">Next.js 16 · React 19 · Vue 3 · Laravel 13</span>
+              </div>
+              <button
+                type="button"
+                id="hero-inspector-open"
+                class="btn btn--primary btn--sm"
+                data-drawer-open="wordrush"
+                aria-label="Inspect WordRush architecture notes"
+              >
+                Inspect WordRush
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. EDITORIAL MANIFESTO (Kinetic Name Sweep + Scroll-Scrubbed Word Illumination) -->
+    <section id="manifesto" class="manifesto-band" aria-labelledby="manifesto-heading">
+      <div class="manifesto-kname" data-kinetic-name="H. S. NAM BÌNH" aria-hidden="true">H. S. NAM BÌNH</div>
+      <div class="container manifesto-grid">
+        <div class="manifesto-grid__left">
+          <span class="section-index">ENGINEERING ETHOS</span>
+          <h2 id="manifesto-heading" class="manifesto-title" data-split-reveal>
+            Quiet precision,<br>
+            <span class="serif-italic">built from first principles.</span>
+          </h2>
+        </div>
+
+        <div class="manifesto-grid__right">
+          <p class="manifesto-scrub" data-word-scrub>
+            I like software that respects the machine beneath it. From Layer 4 proxies splitting control and data planes across Go and Rust, to zero-dependency LSM-tree storage engines, Linux eBPF tracers, and fast full-stack web applications, every build starts by understanding how the system actually works under load.
+          </p>
+
+          <div class="manifesto-pillars" role="group" aria-label="Core engineering principles" data-reveal>
+            <button type="button" class="manifesto-pillar-btn is-active" data-pillar-btn="0" aria-pressed="true">
+              <span class="mono">01</span> Systems First
+            </button>
+            <button type="button" class="manifesto-pillar-btn" data-pillar-btn="1" aria-pressed="false">
+              <span class="mono">02</span> Full-Stack Craft
+            </button>
+            <button type="button" class="manifesto-pillar-btn" data-pillar-btn="2" aria-pressed="false">
+              <span class="mono">03</span> Zero Bloat
+            </button>
+          </div>
+          <p class="manifesto-pillar-readout" id="manifesto-pillar-readout" aria-live="polite" data-reveal data-reveal-delay="1"></p>
+
+          <div class="manifesto-divider" data-scroll-line aria-hidden="true"></div>
+          <div class="manifesto-links">
+            <a class="inline-link" href="https://github.com/lazzerex" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="inline-link" href="https://www.linkedin.com/in/hsnbinh/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a class="inline-link" href="https://lazzerex-blog.vercel.app/" target="_blank" rel="noopener noreferrer">Blog</a>
+            <a class="inline-link" href="https://www.youtube.com/@lazzerex8779" target="_blank" rel="noopener noreferrer">YouTube</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. SELECTED FLAGSHIP WORK (6 Studio Art-Directed Case Studies) -->
+    <section id="work" class="section section--flush" aria-labelledby="work-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__title-col">
+            <span class="section-index">01 / SELECTED WORK</span>
+            <h2 id="work-heading" data-split-reveal>
+              Systems depth paired with <span class="serif-italic">shipped web products.</span>
+            </h2>
+          </div>
+          <div class="section-head__desc-col" data-reveal data-reveal-delay="1">
+            <p class="section-head__lead">
+              Six flagship builds spanning L4 network proxies, eBPF kernel observability, bare-metal Rust, terminal editors, and live full-stack applications. Select any frame for architecture notes.
+            </p>
+          </div>
+        </div>
+
+        <div class="flagship-grid" id="flagship-grid"></div>
+      </div>
+    </section>
+
+    <!-- 04. DEDICATED INTERACTIVE SYSTEMS SANDBOX (Aegis L4 Proxy + PebbleDB LSM-Tree) -->
+    <section id="sandbox" class="section" aria-labelledby="sandbox-heading">
+      <div class="container sandbox-section-grid">
+        <div class="sandbox-section__copy" data-reveal>
+          <span class="section-index">02 / INTERACTIVE SANDBOX</span>
+          <h2 id="sandbox-heading" style="margin-bottom: 1.15rem;" data-split-reveal>
+            Poke the <span class="serif-italic">systems live.</span>
+          </h2>
+          <p class="muted" id="sandbox-dynamic-lead" style="margin-bottom: 1.5rem;">
+            A live client-side simulation modeled on Aegis. Switch routing policies, fire traffic bursts, or trip any upstream node circuit breaker to watch L4 forwarding reroute in real time.
+          </p>
+          <a id="sandbox-repo-link" href="https://github.com/lazzerex/aegis" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--pill" data-magnetic>Inspect Aegis Repo</a>
+        </div>
+
+        <div class="sandbox-section__stage" data-reveal data-reveal-delay="1">
+          <div class="sandbox-tabs" id="sandbox-tablist" role="tablist" aria-label="Interactive system simulations">
+            <button
+              type="button"
+              class="sandbox-tab"
+              id="tab-aegis"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-aegis"
+              tabindex="0"
+            >
+              <span class="mono">01</span> Aegis L4 Proxy
+            </button>
+            <button
+              type="button"
+              class="sandbox-tab"
+              id="tab-pebbledb"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-pebbledb"
+              tabindex="-1"
+            >
+              <span class="mono">02</span> PebbleDB LSM-Tree
+            </button>
+            <button
+              type="button"
+              class="sandbox-tab"
+              id="tab-tracelet"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-tracelet"
+              tabindex="-1"
+            >
+              <span class="mono">03</span> Tracelet eBPF
+            </button>
+          </div>
+
+          <div id="panel-aegis" role="tabpanel" aria-labelledby="tab-aegis">
+            <div class="sandbox" aria-label="Interactive L4 proxy routing sandbox" data-cursor="PLAY">
+              <div class="sandbox__header">
+                <span class="sandbox__title">AEGIS_L4_SANDBOX.SIM</span>
+                <span class="sandbox__tag">L4 PROXY SIMULATION</span>
+              </div>
+
+              <div class="sandbox__stage">
+                <canvas
+                  id="proxy-canvas"
+                  class="sandbox__canvas"
+                  width="760"
+                  height="420"
+                  role="img"
+                  aria-label="Live canvas diagram showing packets routed from ingress through the Aegis L4 proxy to three upstream nodes. Click to send a burst or click any upstream node to trip its circuit breaker."
+                ></canvas>
+                <span class="sandbox__hint">Click canvas to burst traffic · Click a node to trip breaker</span>
+              </div>
+
+              <div class="sandbox__controls">
+                <div class="sandbox__row">
+                  <div class="sandbox__group" role="group" aria-label="Load balancing policy">
+                    <button type="button" class="chip-btn" data-sim-policy="round-robin" aria-pressed="true">Round Robin</button>
+                    <button type="button" class="chip-btn" data-sim-policy="least-conn" aria-pressed="false">Least Conn</button>
+                    <button type="button" class="chip-btn" data-sim-policy="weighted" aria-pressed="false">Weighted</button>
+                  </div>
+                  <div class="sandbox__group" role="group" aria-label="Simulation controls">
+                    <button type="button" id="sim-burst-btn" class="chip-btn">Burst +5</button>
+                    <button type="button" id="sim-pause-btn" class="chip-btn" aria-pressed="false">Pause</button>
+                    <button type="button" id="sim-reset-btn" class="chip-btn">Reset</button>
+                  </div>
+                </div>
+
+                <div class="sandbox__group" role="group" aria-label="Upstream circuit breakers">
+                  <button type="button" class="chip-btn chip-btn--danger" data-sim-node="0" aria-pressed="false">NODE 01: OK</button>
+                  <button type="button" class="chip-btn chip-btn--danger" data-sim-node="1" aria-pressed="false">NODE 02: OK</button>
+                  <button type="button" class="chip-btn chip-btn--danger" data-sim-node="2" aria-pressed="false">NODE 03: OK</button>
+                </div>
+
+                <div class="sandbox__stats">
+                  <span>Policy: <strong id="sim-policy-label">Round Robin</strong></span>
+                  <span>Routed: <strong id="sim-routed">0</strong></span>
+                  <span>Dropped (503): <strong id="sim-dropped">0</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-pebbledb" role="tabpanel" aria-labelledby="tab-pebbledb" hidden>
+            <div class="sandbox" aria-label="Interactive PebbleDB LSM-tree storage engine sandbox" data-cursor="PLAY">
+              <div class="sandbox__header">
+                <span class="sandbox__title">PEBBLEDB_LSM_ENGINE.SIM</span>
+                <span class="sandbox__tag">STORAGE ENGINE SIMULATION</span>
+              </div>
+
+              <div class="sandbox__stage">
+                <canvas
+                  id="lsm-canvas"
+                  class="sandbox__canvas"
+                  width="760"
+                  height="420"
+                  role="img"
+                  aria-label="Live canvas diagram showing PebbleDB write-ahead log, sorted MemTable, and leveled SSTables with 8-bit Bloom filters. Click canvas to write a key."
+                ></canvas>
+                <span class="sandbox__hint">Click canvas or PUT Key to write · Auto-flushes MemTable at 5 keys</span>
+              </div>
+
+              <div class="sandbox__controls">
+                <div class="sandbox__row">
+                  <div class="sandbox__group" role="group" aria-label="Storage write operations">
+                    <button type="button" id="lsm-put-btn" class="chip-btn">PUT Key</button>
+                    <button type="button" id="lsm-burst-btn" class="chip-btn">Burst +4</button>
+                    <button type="button" id="lsm-flush-btn" class="chip-btn">Flush MemTable</button>
+                  </div>
+                  <div class="sandbox__group" role="group" aria-label="Storage read and maintenance operations">
+                    <button type="button" id="lsm-get-btn" class="chip-btn">GET Hit</button>
+                    <button type="button" id="lsm-miss-btn" class="chip-btn">GET Missing</button>
+                    <button type="button" id="lsm-compact-btn" class="chip-btn">Compact L0-&gt;L1</button>
+                    <button type="button" id="lsm-reset-btn" class="chip-btn">Reset</button>
+                  </div>
+                </div>
+
+                <div class="sandbox__stats">
+                  <span>WAL: <strong id="lsm-wal-count">2</strong></span>
+                  <span>MemTable: <strong id="lsm-mem-count">2 / 5</strong></span>
+                  <span>SSTables: <strong id="lsm-sst-count">L0:1 · L1:1</strong></span>
+                </div>
+                <p class="sandbox__live-line" id="lsm-lookup-status" role="status" aria-live="polite">Engine ready. PUT keys or run GET lookups.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-tracelet" role="tabpanel" aria-labelledby="tab-tracelet" hidden>
+            <div class="sandbox" aria-label="Interactive Tracelet Linux eBPF kernel probe sandbox" data-cursor="PLAY">
+              <div class="sandbox__header">
+                <span class="sandbox__title">TRACELET_EBPF_PROBES.SIM</span>
+                <span class="sandbox__tag">KERNEL OBSERVABILITY SIMULATION</span>
+              </div>
+
+              <div class="sandbox__stage">
+                <canvas
+                  id="ebpf-canvas"
+                  class="sandbox__canvas"
+                  width="760"
+                  height="420"
+                  role="img"
+                  aria-label="Live canvas diagram showing Linux eBPF kernel probes writing events through a zero-copy BPF ring buffer into a Rust userspace TUI stream. Click canvas to emit a syscall event."
+                ></canvas>
+                <span class="sandbox__hint">Click canvas to emit syscall · Toggle kernel tracepoints below</span>
+              </div>
+
+              <div class="sandbox__controls">
+                <div class="sandbox__row">
+                  <div class="sandbox__group" role="group" aria-label="Kernel eBPF tracepoints">
+                    <button type="button" class="chip-btn" data-ebpf-probe="exec" aria-pressed="true">EXEC: ON</button>
+                    <button type="button" class="chip-btn" data-ebpf-probe="open" aria-pressed="true">OPEN: ON</button>
+                    <button type="button" class="chip-btn" data-ebpf-probe="tcp" aria-pressed="true">TCP: ON</button>
+                  </div>
+                  <div class="sandbox__group" role="group" aria-label="eBPF stream controls">
+                    <button type="button" id="ebpf-burst-btn" class="chip-btn">Syscall Burst +6</button>
+                    <button type="button" id="ebpf-pause-btn" class="chip-btn" aria-pressed="false">Pause</button>
+                    <button type="button" id="ebpf-reset-btn" class="chip-btn">Reset</button>
+                  </div>
+                </div>
+
+                <div class="sandbox__stats">
+                  <span>Captured Events: <strong id="ebpf-events-count">0</strong></span>
+                  <span>Ring Buffer: <strong id="ebpf-ring-load">0 / 12 slots</strong></span>
+                </div>
+                <p class="sandbox__live-line" id="ebpf-status" role="status" aria-live="polite">eBPF tracepoints attached. Toggle probes or fire a Syscall Burst.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. INVERTED DARK SYSTEMS & TOOLING LAB (Drag-to-Scroll Snap Track) -->
+    <section id="lab" class="lab-band" aria-labelledby="lab-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__title-col">
+            <span class="section-index">03 / SYSTEMS &amp; TOOLING LAB</span>
+            <h2 id="lab-heading" data-split-reveal>
+              Storage engines, compilers, agents, and <span class="serif-italic">Rust web tools.</span>
+            </h2>
+          </div>
+          <div class="section-head__desc-col" data-reveal data-reveal-delay="1">
+            <p class="section-head__lead">
+              Focused low-level and developer-tooling builds written to understand systems from first principles. Drag horizontally or use Prev/Next to explore.
+            </p>
+          </div>
+        </div>
+
+        <div class="lab-toolbar">
+          <div class="lab-toolbar__left">
+            <span class="lab-counter" id="lab-counter" aria-live="polite">01 / 07</span>
+            <div class="lab-ticks" id="lab-ticks" role="group" aria-label="Jump to lab project"></div>
+          </div>
+          <div class="lab-nav">
+            <button type="button" id="lab-glide-toggle" class="lab-nav-btn" aria-pressed="false" aria-label="Pause infinite lab glide">Pause Glide</button>
+            <button type="button" id="lab-prev" class="lab-nav-btn" aria-label="Scroll lab projects left">Prev</button>
+            <button type="button" id="lab-next" class="lab-nav-btn" aria-label="Scroll lab projects right">Next</button>
+          </div>
+        </div>
+        <div class="lab-progress" aria-hidden="true">
+          <div class="lab-progress__bar" id="lab-progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="lab-track" id="lab-track" tabindex="0" data-cursor="DRAG" aria-label="Systems and tooling projects gallery"></div>
+    </section>
+
+    <!-- 06. ENGINEERING ARCHIVE -->
+    <section id="archive" class="section" aria-labelledby="archive-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__title-col">
+            <span class="section-index">04 / ENGINEERING ARCHIVE</span>
+            <h2 id="archive-heading" data-split-reveal>
+              More shipped apps, <span class="serif-italic">CLIs, and utilities.</span>
+            </h2>
+          </div>
+          <div class="section-head__desc-col" data-reveal data-reveal-delay="1">
+            <p class="section-head__lead">
+              A filterable index of additional public repositories across SaaS platforms, desktop tools, and language experiments.
+            </p>
+          </div>
+        </div>
+
+        <div class="archive-marquee-head">
+          <span class="mono archive-marquee-head__label">LIVE INDEX STREAM · SELECT ANY ITEM TO FILTER</span>
+          <button type="button" id="archive-ticker-toggle" class="quick-stack-btn" aria-pressed="false" aria-label="Pause archive horizontal ticker">Pause Ticker</button>
+        </div>
+        <div class="archive-marquee" id="archive-marquee" aria-label="Scrolling repository and technology index"></div>
+
+        <div class="archive-controls">
+          <div class="filter-tabs" id="archive-tabs" role="group" aria-label="Filter archive by category"></div>
+          <div class="archive-search">
+            <label for="archive-search" class="archive-search__label">Filter</label>
+            <input
+              id="archive-search"
+              class="archive-search__input"
+              type="search"
+              placeholder="Search by project or stack..."
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div class="archive-quick-stack" id="archive-quick-stack" role="group" aria-label="Quick filter archive by technology"></div>
+        <div class="archive-active-banner" id="archive-active-banner" hidden></div>
+        <div class="archive-meter" id="archive-meter"></div>
+
+        <p class="sr-only" id="archive-status" aria-live="polite"></p>
+        <div class="archive-list" id="archive-list"></div>
+      </div>
+    </section>
+
+    <!-- 07. ABOUT, PORTRAIT FRAME & EVIDENCE-BACKED CAPABILITIES -->
+    <section id="about" class="section" aria-labelledby="about-heading">
+      <div class="container about-grid">
+        <div class="about-rail">
+          <div class="portrait-frame" id="portrait-frame"></div>
+
+          <div class="about-rail__facts">
+            <div class="fact-cell">
+              <span class="fact-cell__label">NAME</span>
+              <span class="fact-cell__value">H. S. Nam Bình</span>
+            </div>
+            <div class="fact-cell">
+              <span class="fact-cell__label">HANDLE</span>
+              <span class="fact-cell__value">@lazzerex</span>
+            </div>
+            <div class="fact-cell">
+              <span class="fact-cell__label">PRIMARY</span>
+              <span class="fact-cell__value">Go · Rust · TS</span>
+            </div>
+            <div class="fact-cell">
+              <span class="fact-cell__label">INTERESTS</span>
+              <span class="fact-cell__value">OS · OSS · Music</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-content">
+          <span class="section-index">05 / ABOUT &amp; CAPABILITIES</span>
+          <h2 id="about-heading" style="margin-bottom: 1.5rem;" data-split-reveal>
+            From user-facing interfaces <span class="serif-italic">down to bytes on the wire.</span>
+          </h2>
+
+          <div class="about-story">
+            <p>
+              I am H. S. Nam Bình, a full-stack and systems developer who likes knowing what happens beneath the abstraction layer. I ship web products in Next.js, Vue, Laravel, and Go, and I spend my deep-dive hours writing Rust kernels, eBPF Linux tracers, LSM-tree storage engines, and terminal editors.
+            </p>
+            <p class="muted">
+              Most of my projects start from a concrete engineering question: how does a Layer 4 proxy coordinate circuit breakers across two runtimes, how does a storage engine compact SSTables without external crates, or how can a coding agent keep a human strictly in control of every diff.
+            </p>
+            <p class="muted">
+              Outside code, I write on my blog about technology, science, and culture, and collect song lyrics from Sakurazaka46, Porter Robinson, Official HIGE Dandism, Sakanaction, Yorushika, and Haruka Nakamura.
+            </p>
+          </div>
+
+          <div class="capability-grid" id="capability-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08. LYRIC NOTEBOOK (Contrasting Editorial Interlude) -->
+    <section id="lyrics" class="section lyric-section" aria-labelledby="lyrics-heading">
+      <span class="lyric-glyph" aria-hidden="true" data-parallax="-0.12">“</span>
+      <div class="container">
+        <div class="lyric-box">
+          <span class="section-index">06 / LYRIC NOTEBOOK</span>
+          <h2 id="lyrics-heading" class="sr-only">Curated Song Lyrics</h2>
+
+          <blockquote class="lyric-quote" id="lyric-text" aria-live="polite">
+            Loading lyric...
+          </blockquote>
+          <p class="lyric-credit" id="lyric-credit"></p>
+
+          <div class="lyric-progress" aria-hidden="true">
+            <div class="lyric-progress__bar" id="lyric-progress-bar"></div>
+          </div>
+
+          <div class="lyric-controls">
+            <button type="button" id="lyric-prev-btn" class="btn btn--secondary btn--sm btn--pill" disabled>Prev</button>
+            <button type="button" id="lyric-next-btn" class="btn btn--ink btn--sm btn--pill" data-magnetic>Next Lyric</button>
+            <button type="button" id="lyric-copy-btn" class="btn btn--secondary btn--sm btn--pill copy-btn">
+              <span class="copy-btn__label">Copy Lyric</span>
+              <span class="copy-btn__feedback" aria-hidden="true">Copied</span>
+            </button>
+            <span class="lyric-counter" id="lyric-counter" aria-label="Lyric counter">01 / 75</span>
+          </div>
+          <p class="live-status" id="lyric-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09. MONUMENTAL CONTACT (Bookend 3D Architectural Horizon) -->
+    <section id="contact" class="section contact-section" aria-labelledby="contact-heading">
+      <canvas id="contact-horizon-canvas" class="contact__horizon" aria-hidden="true"></canvas>
+      <div class="container contact__inner">
+        <div class="contact-block">
+          <span class="section-index">07 / CONTACT</span>
+          <h2 id="contact-heading" class="contact-block__title" data-split-reveal>
+            Open for engineering roles and <span class="serif-italic">systems work that holds up.</span>
+          </h2>
+          <p class="contact-block__lead" data-reveal data-reveal-delay="1">
+            Reach out directly by email, inspect the code on GitHub, or copy my Discord handle for a quick conversation.
+          </p>
+          <div class="contact-actions" data-reveal data-reveal-delay="2">
+            <a class="btn btn--primary btn--pill" href="mailto:nambinh236@gmail.com" data-magnetic>Email nambinh236@gmail.com</a>
+            <button type="button" class="btn btn--secondary btn--pill copy-btn" data-copy-value="nambinh236@gmail.com" data-copy-label="Email address">
+              <span class="copy-btn__label">Copy Email</span>
+              <span class="copy-btn__feedback" aria-hidden="true">Copied</span>
+            </button>
+            <button type="button" class="btn btn--ghost btn--pill copy-btn" data-copy-value="rubiachaaaan" data-copy-label="Discord handle">
+              <span class="copy-btn__label">Copy Discord (rubiachaaaan)</span>
+              <span class="copy-btn__feedback" aria-hidden="true">Copied</span>
+            </button>
+          </div>
+          <p class="live-status" id="contact-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Compact 2-Zone Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <span class="brand__mark" aria-hidden="true">
+            <svg class="brand__svg" viewBox="0 0 32 32" fill="none">
+              <path d="M7.5 6.5V24.5H24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+              <path d="M14.5 7.5L24.5 17.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/>
+              <path d="M24.5 7.5L14.5 17.5" stroke="var(--brand-accent, var(--accent))" stroke-width="2.4" stroke-linecap="square"/>
+              <rect x="22.5" y="22.5" width="4" height="4" fill="var(--brand-accent, var(--accent))"/>
+            </svg>
+          </span>
+          <strong>H. S. Nam Bình (Lazzerex)</strong>
+        </div>
+        <p class="footer-meta">© 2026 H. S. Nam Bình.</p>
+      </div>
+
+      <nav class="footer-links" aria-label="External profiles">
+        <a class="inline-link" href="https://github.com/lazzerex" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="inline-link" href="https://www.linkedin.com/in/hsnbinh/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="inline-link" href="https://lazzerex-blog.vercel.app/" target="_blank" rel="noopener noreferrer">Blog</a>
+        <a class="inline-link" href="https://www.youtube.com/@lazzerex8779" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a class="inline-link" href="https://digital-labs-nine.vercel.app/" target="_blank" rel="noopener noreferrer">Digital Labs</a>
+        <a class="inline-link" href="mailto:nambinh236@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Accessible Architecture Notes Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside
+    class="drawer"
+    id="project-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    aria-hidden="true"
+  >
+    <div class="drawer__header">
+      <div>
+        <span class="mono" id="drawer-meta" style="font-size: 0.75rem; color: var(--muted);"></span>
+        <h2 id="drawer-title" style="font-size: 1.5rem; margin-top: 0.15rem;"></h2>
+      </div>
+      <button type="button" id="drawer-close" class="icon-btn" aria-label="Close architecture drawer">Close</button>
+    </div>
+
+    <div class="drawer__body">
+      <div id="drawer-topology-wrap">
+        <h3 class="drawer__section-title">ARCHITECTURE TOPOLOGY</h3>
+        <div class="topo-diagram" id="drawer-topology" role="group" aria-label="Interactive system components"></div>
+        <p class="topo-detail" id="drawer-topology-detail" aria-live="polite"></p>
+      </div>
+      <div>
+        <h3 class="drawer__section-title">SYSTEM OVERVIEW</h3>
+        <p class="drawer__subtitle" id="drawer-overview"></p>
+      </div>
+      <div>
+        <h3 class="drawer__section-title">ENGINEERING HIGHLIGHTS</h3>
+        <ul class="drawer__list" id="drawer-highlights"></ul>
+      </div>
+      <div>
+        <h3 class="drawer__section-title">STACK <span class="drawer__section-hint">(SELECT TO FILTER ARCHIVE)</span></h3>
+        <ul class="stack-list stack-list--interactive" id="drawer-stack"></ul>
+      </div>
+    </div>
+
+    <div class="drawer__footer" id="drawer-footer"></div>
+  </aside>
+
+  <!-- Keyboard-First Command Palette (Ctrl+K / Cmd+K) -->
+  <div class="cmdk-backdrop" id="cmdk-backdrop" aria-hidden="true"></div>
+  <div
+    class="cmdk-dialog"
+    id="cmdk-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cmdk-title"
+    aria-hidden="true"
+  >
+    <div class="cmdk__head">
+      <label for="cmdk-input" id="cmdk-title" class="cmdk__label">COMMAND</label>
+      <input
+        id="cmdk-input"
+        class="cmdk__input"
+        type="search"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmdk-list"
+        aria-autocomplete="list"
+        placeholder="Jump to section, inspect project, or run action..."
+        autocomplete="off"
+      >
+      <button type="button" id="cmdk-close" class="icon-btn cmdk__close" aria-label="Close command palette">Esc</button>
+    </div>
+    <p class="sr-only" id="cmdk-status" aria-live="polite"></p>
+    <div class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Available commands"></div>
+    <div class="cmdk__foot" aria-hidden="true">
+      <span>↑↓ Navigate</span>
+      <span>↵ Execute</span>
+      <span>Esc Close</span>
+    </div>
+  </div>
+
+  <script type="module" src="scripts/main.js"></script>
 </body>
-
 </html>
-<div class="nav-links">
-    <a href="https://lazzerex-blog.vercel.app/" target="_blank">Blog</a>
-    <a href="#games">Games</a>
-    <a href="#projects">Projects</a>
-    <a href="#skills">Skills</a>
-    <a href="https://github.com/lazzerex" target="_blank">Github</a>
-    <a href="#contact" class="btn-primary">Contact</a>
-</div>
-</div>
-</nav>
-
-    <!-- Theme toggle -->
-    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
-
-<!-- Hero Section -->
-<section class="hero">
-    <div class="hero-content">
-
-        <h1>
-            Build Anything,<br>
-            <span class="highlight-green">Anytime,</span><br>
-            Anywhere!
-        </h1>
-        <p>Future Full Stack Developer & Game Creator. Building scalable digital experiences that blend modern
-            technology with classic gaming nostalgia.
-
-        </p>
-        <div class="hero-buttons">
-            <button class="btn-primary" onclick="document.getElementById('games').scrollIntoView({behavior: 'smooth'})">
-                Explore Games →
-            </button>
-            <button class="btn-secondary"
-                onclick="document.getElementById('projects').scrollIntoView({behavior: 'smooth'})">
-                View Projects
-            </button>
-        </div>
-        <div class="stats">
-            <div class="stat-item">
-                <div class="stat-number">15+</div>
-                <div class="stat-label">Projects</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">6</div>
-                <div class="stat-label">Games Live</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">100+</div>
-                <div class="stat-label">LeetCode</div>
-            </div>
-        </div>
-    </div>
-    <div class="hero-card" style="position: relative;">
-        <div class="floating-icons">
-            <div class="float-icon icon-1"><i class="fas fa-bullseye"></i></div>
-            <div class="float-icon icon-2"><i class="fas fa-star"></i></div>
-        </div>
-        <div class="progress-demo">
-            <div class="progress-header">
-                <div class="course-icon">
-                    <i class="fas fa-code"></i>
-                </div>
-                <div class="progress-info">
-                    <h3>Future Full Stack Development</h3>
-                    <p>Building modern web experiences.</p>
-                </div>
-            </div>
-            <div class="progress-bar-container hero-progress-container">
-                <div class="hero-progress-track">
-                    <div class="hero-progress-fill" data-target="85"></div>
-                </div>
-                <div class="hero-progress-percent"></div>
-            </div>
-            <button class="continue-btn"
-                onclick="document.getElementById('projects').scrollIntoView({behavior: 'smooth'})">
-                View My Work
-            </button>
-        </div>
-    </div>
-</section>
-
-<!-- Games Section -->
-<!-- About Section -->
-<section id="about">
-    <div style="text-align:center;">
-        <div class="section-badge">About Me</div>
-        <h2 class="section-title">Passionate about creating digital experiences that matter</h2>
-        <p class="section-subtitle">A brief snapshot of who I am, what I build, and what I'm learning.</p>
-    </div>
-
-    <div class="about-layout">
-        <!-- Left side - Main content -->
-        <div class="about-main">
-            <div class="about-card interactive-card">
-                <div class="card-icon"><i class="fas fa-user-astronaut"></i></div>
-                <div class="about-text-content">
-                    <div class="text-block">
-                        <p>I'm currently a <span class="highlight-text">university student</span> whose dream is to become a <span class="typing-text" id="typing-roles">game creator</span> in the future. I believe the best games and applications transcend time.</p>
-                    </div>
-
-                    <div class="text-block">
-                        <p>Through <a href="#" class="digital-labs-link">Lazzerex Digital Labs</a>, I reimagine beloved classics with modern technology, creating experiences that honor the past while embracing the future.</p>
-                    </div>
-
-                    <div class="text-block">
-                        <p>My approach combines <span class="skill-highlight">technical expertise</span> with a deep understanding of <span class="skill-highlight">user experience</span>, ensuring that every solution I build delivers both value and enjoyment.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="about-card interactive-card">
-                <div class="card-icon"><i class="fas fa-heart"></i></div>
-                <div class="about-text-content">
-                    <div class="text-block">
-                        <p>When I'm not coding, I enjoy contributing to <a href="https://github.com/lazzerex" target="_blank">open source projects</a>, experimenting with new technologies, and building tools that solve real-world problems.</p>
-                    </div>
-
-                    <div class="text-block">
-                        <p>I believe in writing <span class="code-snippet-inline">clean</span>, <span class="code-snippet-inline">documented</span> code and following established patterns that make collaboration seamless.</p>
-                    </div>
-
-                    <div class="text-block">
-                        <p>I'm passionate about making technology accessible and creating games that are not just entertaining, but <span class="meaningful-text">meaningful to everyone</span> who plays them.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right side - Sidebar -->
-        <div class="about-sidebar">
-            <div class="info-card">
-                <div class="info-header">
-                    <div class="info-avatar">
-                        <img src="images/my-avatar.jfif" alt="Lazzerex" class="avatar-image">
-                        <!-- <div class="status-indicator"></div> -->
-                    </div>
-                    <div class="info-details">
-                        <h3>Lazzerex</h3>
-                        <p class="status-text">Available for projects</p>
-                    </div>
-                </div>
-
-                <div class="info-stats">
-                    <div class="stat-row"><span class="stat-label">Status</span><span class="stat-value">University Student</span></div>
-                    <div class="stat-row"><span class="stat-label">Focus</span><span class="stat-value">Full-Stack Development</span></div>
-                    <div class="stat-row"><span class="stat-label">Location</span><span class="stat-value">Building the Future</span></div>
-                    <div class="stat-row"><span class="stat-label">Fuel</span><span class="stat-value">Coffee & Creativity</span></div>
-                </div>
-            </div>
-
-            <div class="journey-card">
-                <h4>My Journey</h4>
-                <div class="timeline">
-                    <div class="timeline-item future">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-content"><span class="timeline-date">Future</span><p>Senior Full-Stack Developer</p></div>
-                    </div>
-                    <div class="timeline-item active">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-content"><span class="timeline-date">Now</span><p>Building Lazzerex Digital Labs</p></div>
-                    </div>
-                    <div class="timeline-item">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-content"><span class="timeline-date">2024</span><p>Launched 6 interactive games</p></div>
-                    </div>
-                    <div class="timeline-item">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-content"><span class="timeline-date">2023</span><p>Started university & coding journey</p></div>
-                    </div>
-                </div>
-            </div>
-
-        
-        </div>
-    </div>
-</section>
-
-<!-- Quote Section -->
-<section id="quote" class="section">
-    <div class="quote-container">
-        <div class="quote-card">
-            <div class="quote-icon">
-                <i class="fas fa-quote-left"></i>
-            </div>
-            <div class="quote-content">
-                <p class="quote-text" id="quoteText">Loading...</p>
-                <p class="quote-author" id="quoteAuthor"></p>
-            </div>
-            <button class="refresh-quote-btn" id="refreshQuote" aria-label="Get new quote">
-                <i class="fas fa-sync-alt"></i>
-                <span>New Quote</span>
-            </button>
-        </div>
-    </div>
-</section>
-
-<!-- Projects Section -->
-<section id="projects" class="section">
-    <div class="section-header" style="text-align:center;">
-        <h2 class="section-title">Projects & Tools</h2>
-        <p class="section-subtitle">Practical solutions and development tools</p>
-    </div>
-
-    <div class="project-tabs" style="text-align:center; margin-top:1rem;">
-        <button class="project-tab active" data-tab="apps">Web Apps</button>
-        <button class="project-tab" data-tab="mobile">Mobile Apps</button>
-        <button class="project-tab" data-tab="tools">Dev Tools</button>
-        <button class="project-tab" data-tab="experiments">Experiments</button>
-    </div>
-
-    <div class="project-content">
-        <div class="tab-content active" id="apps-content">
-            <div class="grid three-column">
-
-                <!-- WordRush Project Card -->
-                <div class="project-card app-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-keyboard"></i></div>
-                    <h3>WordRush</h3>
-                    <p>A modern, feature-rich typing test app with real-time leaderboards, gamification, and multiplayer duels.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Next.js</span>
-                        <span class="tech-pill">React</span>
-                        <span class="tech-pill">TypeScript</span>
-                        <span class="tech-pill">Tailwind CSS</span>
-                        <span class="tech-pill">Supabase</span>
-                        <span class="tech-pill">Upstash Redis</span>
-                        <span class="tech-pill">Recharts</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="visit-btn" data-url="https://wordrush-io.vercel.app/"><i class="fas fa-external-link-alt"></i> Visit Site</button>
-                    </div>
-                </div>
-                <div class="project-card app-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-laptop"></i></div>
-                    <h3>LapInsight</h3>
-                    <p>Comprehensive laptop comparison platform with advanced filtering and real-time price tracking.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Next.js</span>
-                        <span class="tech-pill">Firebase</span>
-                        <span class="tech-pill">REST API</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="visit-btn" data-url="https://lap-insight-sigma.vercel.app/"><i class="fas fa-external-link-alt"></i> Visit Site</button>
-                    </div>
-                </div>
-
-                <!-- Unimerch Project Card -->
-                <div class="project-card app-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-store"></i></div>
-                    <h3>Unimerch</h3>
-                    <p>Unimerch is a modern e-commerce platform for UEH students, offering online shopping solutions for the school's related products: clothing, accessories, and study supplies.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Node.js (No Express)</span>
-                        <span class="tech-pill">PostgreSQL</span>
-                        <span class="tech-pill">Supabase</span>
-                        <span class="tech-pill">Bootstrap</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/leedontbeshy/Unimerch"><i class="fab fa-github"></i> Backend</button>
-                        <button class="github-btn" data-url="https://github.com/snag21205/Unimerch_FE"><i class="fab fa-github"></i> Frontend</button>
-                    </div>
-                </div>
-
-                <!-- Konbi Project Card -->
-                <div class="project-card app-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-share-alt"></i></div>
-                    <h3>Konbi</h3>
-                    <p>A minimal, elegant web application for sharing files and text notes online with zero friction. Upload files or create notes and instantly get shareable links.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">React</span>
-                        <span class="tech-pill">Go</span>
-                        <span class="tech-pill">Gin</span>
-                        <span class="tech-pill">SQLite</span>
-                        <span class="tech-pill">Framer Motion</span>
-                        <span class="tech-pill">Vercel</span>
-                        <span class="tech-pill">Railway</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="visit-btn" data-url="https://konbi-frontend.vercel.app/"><i class="fas fa-external-link-alt"></i> Visit Site</button>
-                        <button class="github-btn" data-url="https://github.com/lazzerex/konbi"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                <!-- MODAKey Project Card -->
-                <div class="project-card app-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-keyboard"></i></div>
-                    <h3>MODAKey</h3>
-                    <p>Complete e-commerce platform for mechanical keyboards with product catalog, shopping cart, order processing, Stripe payments, inventory management, and admin panel with analytics.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">NestJS</span>
-                        <span class="tech-pill">Next.js</span>
-                        <span class="tech-pill">PostgreSQL</span>
-                        <span class="tech-pill">Prisma</span>
-                        <span class="tech-pill">Redis</span>
-                        <span class="tech-pill">Stripe</span>
-                        <span class="tech-pill">Docker</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/moda-key"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                
-
-                <div class="project-card app-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-tasks"></i></div>
-                    <h3>TaskFlow</h3>
-                    <p>Full-featured task management system with collaborative workspaces and team coordination.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Laravel</span>
-                        <span class="tech-pill">MySQL</span>
-                        <span class="tech-pill">Tailwind CSS</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/task-flow"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                <div class="project-card experiment-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-hospital"></i></div>
-                    <h3>Medical Appointment</h3>
-                    <p>A clean and customizable Laravel-based template designed for managing medical appointments.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Laravel</span>
-                        <span class="tech-pill">MySQL</span>
-                        <span class="tech-pill">PHP</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/next-appointment-booking"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="tab-content" id="mobile-content">
-            <div class="grid three-column">
-                <div class="project-card mobile-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-mobile-alt"></i></div>
-                    <h3>Flutter TaskFlow</h3>
-                    <p>Mobile companion to the web-based TaskFlow with offline capability, push notifications, and optimized mobile UX.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Flutter</span>
-                        <span class="tech-pill">Dart</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/taskflow-flutter"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                <div class="project-card mobile-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-utensils"></i></div>
-                    <h3>FlavorLink</h3>
-                    <p>Modern recipe and cooking app with ingredient tracking, meal planning, and other features for food enthusiasts.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Flutter</span>
-                        <span class="tech-pill">Dart</span>
-                        <span class="tech-pill">Cloud Storage</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/flavor-link"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="tab-content" id="tools-content">
-            <div class="grid three-column">
-                <div class="project-card tool-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-folder-open"></i></div>
-                    <h3>File Organizer</h3>
-                    <p>Fast, efficient command-line tool written in Rust for organizing files by type, date, or custom rules.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Rust</span>
-                        <span class="tech-pill">CLI Tool</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/forg-file-organizer"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                <div class="project-card tool-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-image"></i></div>
-                    <h3>PixelForge</h3>
-                    <p>An image converter supporting batch processing, multiple formats, and resizing. Including Rust CLI and Windows GUI.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">C#</span>
-                        <span class="tech-pill">WinForms</span>
-                        <span class="tech-pill">Rust</span>
-                        <span class="tech-pill">CLI Tool</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/pixel-forge"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                <div class="project-card tool-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-file-code"></i></div>
-                    <h3>Ferris Language</h3>
-                    <p>Simple programming language interpreter written in Rust for educational purposes.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Rust</span>
-                        <span class="tech-pill">Interpreter</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/ferris-lang"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="tab-content" id="experiments-content">
-            <div class="grid three-column">
-
-                <!-- Aegis Project Card -->
-                <div class="project-card experiment-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-network-wired"></i></div>
-                    <h3>Aegis</h3>
-                    <p>High-performance network proxy combining Go's control plane with Rust's data plane. Features TCP/UDP forwarding, multiple load balancing algorithms, circuit breaking, rate limiting, and comprehensive monitoring.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Go</span>
-                        <span class="tech-pill">Rust</span>
-                        <span class="tech-pill">gRPC</span>
-                        <span class="tech-pill">Tokio</span>
-                        <span class="tech-pill">Prometheus</span>
-                        <span class="tech-pill">Docker</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/aegis"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                <!-- Rustrial OS Project Card -->
-                <div class="project-card experiment-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-microchip"></i></div>
-                    <h3>Rustrial OS</h3>
-                    <p>A hobby x86-64 bare-metal OS kernel in Rust. Features async multitasking, custom shell, RAMfs, VGA graphics, scripting, and hardware detection. Boots on real hardware and QEMU.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Rust</span>
-                        <span class="tech-pill">x86-64</span>
-                        <span class="tech-pill">Bare Metal</span>
-                        <span class="tech-pill">VGA</span>
-                        <span class="tech-pill">Async</span>
-                        <span class="tech-pill">Custom Shell</span>
-                        <span class="tech-pill">RustrialScript</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/rustrial-os"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                <div class="project-card experiment-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-laptop-code"></i></div>
-                    <h3>Portfolio Architect</h3>
-                    <p>Modern portfolio template system with dynamic content loading and interactive elements.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Alpine.js</span>
-                        <span class="tech-pill">Laravel</span>
-                        <span class="tech-pill">Tailwind CSS</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/portfolio-layout"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                
-
-                <div class="project-card experiment-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-chart-line"></i></div>
-                    <h3>Math Visualizer</h3>
-                    <p>A mathematical visualization tool combining Python's computational power with JavaScript's interactive capabilities.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Python</span>
-                        <span class="tech-pill">JavaScript</span>
-                        <span class="tech-pill">Matplotlib</span>
-                        <span class="tech-pill">NumPy</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/math-visualizer"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-
-                <div class="project-card experiment-card">
-                    <div class="card-glow"></div>
-                    <div class="project-icon-container"><i class="project-icon fas fa-hospital"></i></div>
-                    <h3>Appointment Booking</h3>
-                    <p>A modern, responsive appointment booking system template that can be easily customized. Built with Next.js and React.</p>
-                    <div class="tech-stack">
-                        <span class="tech-pill">Next.js</span>
-                        <span class="tech-pill">React</span>
-                        <span class="tech-pill">Node.js</span>
-                    </div>
-                    <div class="card-actions">
-                        <button class="github-btn" data-url="https://github.com/lazzerex/next-appointment-booking"><i class="fab fa-github"></i> View Code</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section id="games">
-    <div style="text-align: center;">
-        <div class="section-badge">Popular Games</div>
-        <h2 class="section-title">Explore Top-Rated Games</h2>
-        <p class="section-subtitle">Modern reimaginations of classic games, playable directly in your browser</p>
-    </div>
-    <div class="games-grid">
-        <div class="game-card">
-            <div class="game-icon-container">
-                <i class="fas fa-bomb"></i>
-            </div>
-            <h3>NeoSweeper <span class="live-badge">Live</span></h3>
-            <p>Modern twist on classic minesweeper with enhanced visuals and smooth animations</p>
-            <div class="tech-pills">
-                <span class="tech-pill">HTML5</span>
-                <span class="tech-pill">Canvas</span>
-                <span class="tech-pill">CSS3</span>
-            </div>
-            <div class="game-actions">
-                <button class="play-btn" onclick="window.open('https://neo-sweeper.vercel.app/', '_blank')">
-                    <i class="fas fa-play"></i>
-                    Play Now
-                </button>
-                <button class="preview-btn">
-                    <i class="fas fa-eye"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="game-card">
-            <div class="game-icon-container">
-                <i class="fas fa-border-all"></i>
-            </div>
-            <h3>NeoSudoku <span class="live-badge">Live</span></h3>
-            <p>Intelligent puzzle game with multiple difficulty levels and smart hint system</p>
-            <div class="tech-pills">
-                <span class="tech-pill">HTML5</span>
-                <span class="tech-pill">Algorithm</span>
-                <span class="tech-pill">CSS</span>
-            </div>
-            <div class="game-actions">
-                <button class="play-btn" onclick="window.open('https://neo-sudoku.vercel.app/', '_blank')">
-                    <i class="fas fa-play"></i>
-                    Play Now
-                </button>
-                <button class="preview-btn">
-                    <i class="fas fa-eye"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="game-card">
-            <div class="game-icon-container">
-                <i class="fas fa-superscript"></i>
-            </div>
-            <h3>Neo2048 <span class="live-badge">Live</span></h3>
-            <p>Reimagined sliding puzzle with smooth animations and satisfying feedback</p>
-            <div class="tech-pills">
-                <span class="tech-pill">HTML5</span>
-                <span class="tech-pill">CSS</span>
-                <span class="tech-pill">GSAP</span>
-            </div>
-            <div class="game-actions">
-                <button class="play-btn" onclick="window.open('https://neo-2048.vercel.app/', '_blank')">
-                    <i class="fas fa-play"></i>
-                    Play Now
-                </button>
-                <button class="preview-btn">
-                    <i class="fas fa-eye"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="game-card">
-            <div class="game-icon-container">
-                <i class="fas fa-diamond"></i>
-            </div>
-            <h3>NeoSolitaire <span class="live-badge">Live</span></h3>
-            <p>Modern solitaire with sleek design and intuitive drag-and-drop</p>
-            <div class="tech-pills">
-                <span class="tech-pill">HTML5</span>
-                <span class="tech-pill">CSS</span>
-                <span class="tech-pill">Logic</span>
-            </div>
-            <div class="game-actions">
-                <button class="play-btn" onclick="window.open('https://neo-solitaire.vercel.app/', '_blank')">
-                    <i class="fas fa-play"></i>
-                    Play Now
-                </button>
-                <button class="preview-btn">
-                    <i class="fas fa-eye"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="game-card">
-            <div class="game-icon-container">
-                <i class="fas fa-cube"></i>
-            </div>
-            <h3>NeoTetris <span class="live-badge">Live</span></h3>
-            <p>Classic Tetris reimagined with sleek neon aesthetic and smooth gameplay</p>
-            <div class="tech-pills">
-                <span class="tech-pill">HTML5</span>
-                <span class="tech-pill">CSS</span>
-                <span class="tech-pill">Logic</span>
-            </div>
-            <div class="game-actions">
-                <button class="play-btn" onclick="window.open('https://neo-tetris.vercel.app/', '_blank')">
-                    <i class="fas fa-play"></i>
-                    Play Now
-                </button>
-                <button class="preview-btn">
-                    <i class="fas fa-eye"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="game-card">
-            <div class="game-icon-container">
-                <i class="fas fa-shuffle"></i>
-            </div>
-            <h3>MemoMix <span class="live-badge">Live</span></h3>
-            <p>Memory challenge with dynamic patterns and progressive difficulty</p>
-            <div class="tech-pills">
-                <span class="tech-pill">Next.js</span>
-                <span class="tech-pill">React</span>
-                <span class="tech-pill">Memory</span>
-            </div>
-            <div class="game-actions">
-                <button class="play-btn" onclick="window.open('https://memomix.vercel.app/', '_blank')">
-                    <i class="fas fa-play"></i>
-                    Play Now
-                </button>
-                <button class="preview-btn">
-                    <i class="fas fa-eye"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Features Section -->
-<section id="skills">
-    <div style="text-align: center;">
-        <div class="section-badge">What I Offer</div>
-        <h2 class="section-title">Practical skills for scalable projects</h2>
-        <p class="section-subtitle">I focus on approachable, maintainable solutions and steady improvement.</p>
-    </div>
-    <div class="features-grid">
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fas fa-laptop-code"></i>
-            </div>
-            <h3>Full-Stack Development</h3>
-            <p>Experience with Next.js, React, Laravel and modern web tools.</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fas fa-gamepad"></i>
-            </div>
-            <h3>Game & Interactive Prototypes</h3>
-            <p>I enjoy building interactive experiences and small prototypes that explore ideas.</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fas fa-mobile-alt"></i>
-            </div>
-            <h3>Mobile Apps</h3>
-            <p>Familiar with Flutter for building simple, cross-platform mobile experiences.</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i class="fas fa-tools"></i>
-            </div>
-            <h3>Dev Tools</h3>
-            <p>I build small, practical CLI tools and utilities (often using Rust).</p>
-        </div>
-    </div>
-</section>
-
-<!-- Skills & Technologies Section -->
-<section id="skills-tech" class="skills-section">
-    <div style="text-align:center;">
-        <div class="section-badge">Skills & Technologies</div>
-        <h2 class="section-title">Skills & Technologies</h2>
-        <p class="section-subtitle">Interactive showcase of my technical expertise</p>
-    </div>
-
-    <div class="skills-grid">
-        <div class="skill-card">
-            <div class="skill-header">
-                <div class="skill-icon"><i class="fas fa-laptop-code"></i></div>
-                <h3>Frontend</h3>
-            </div>
-
-            <div class="skill-list">
-                <div class="skill-item">
-                    <div class="skill-label">Next.js</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="90" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">React</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="75" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">Flutter</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="65" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">Tailwind CSS</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="80" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="skill-card">
-            <div class="skill-header">
-                <div class="skill-icon"><i class="fas fa-server"></i></div>
-                <h3>Backend</h3>
-            </div>
-            <div class="skill-list">
-                <div class="skill-item">
-                    <div class="skill-label">Laravel</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="80" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">Node.js</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="75" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">C#/.NET</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="70" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">Rust</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="75" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="skill-card">
-            <div class="skill-header">
-                <div class="skill-icon"><i class="fas fa-database"></i></div>
-                <h3>Database & Cloud</h3>
-            </div>
-            <div class="skill-list">
-                <div class="skill-item">
-                    <div class="skill-label">MySQL</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="85" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">Firebase</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="75" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">PostgreSQL</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="70" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-                <div class="skill-item">
-                    <div class="skill-label">Supabase</div>
-                    <div class="skill-bar-row">
-                        <div class="skill-bar-track"><div class="skill-bar-fill" data-percent="80" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</section>
-
-<!-- CTA Section -->
-<section id="contact">
-    <div class="cta-section">
-        <h2>Ready to Start Collaborating?</h2>
-        <p>Join me in building amazing digital experiences.</p>
-        <div class="cta-buttons">
-            <button class="btn-primary" onclick="window.location.href='mailto:nambinh236@gmail.com'">
-                Get In Touch →
-            </button>
-            <button class="btn-secondary" onclick="window.open('https://github.com/lazzerex', '_blank')">
-                View GitHub
-            </button>
-        </div>
-        <div class="cta-features">
-            <div class="cta-feature">
-                <i class="fas fa-check-circle"></i>
-                Fast Response Time
-            </div>
-            <div class="cta-feature">
-                <i class="fas fa-check-circle"></i>
-                Quality Code
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Footer -->
-<footer>
-    <div class="footer-content">
-        <div class="footer-about">
-            <h3>
-                <div class="logo-icon" style="width: 40px; height: 40px; font-size: 1.2rem;">LX</div>
-                Lazzerex
-            </h3>
-            <p>Empowering digital experiences worldwide with quality games and applications accessible to everyone.</p>
-            <div class="social-links">
-                <a href="https://github.com/lazzerex" target="_blank" class="social-link">
-                    <i class="fab fa-github"></i>
-                </a>
-                <a href="https://www.linkedin.com/in/hsnbinh/" target="_blank" class="social-link" style="background: var(--sky);">
-                    <i class="fab fa-linkedin"></i>
-                </a>
-                <a href="rubiachaaaan" class="social-link" style="background: var(--lavender);">
-                    <i class="fab fa-discord"></i>
-                </a>
-                <a href="https://lazzerex-blog.vercel.app/" target="_blank" class="social-link"
-                    style="background: var(--mint);">
-                    <i class="fas fa-blog"></i>
-                </a>
-            </div>
-        </div>
-        <div class="footer-section">
-            <h4>Games</h4>
-            <ul>
-                <li><a href="https://neo-sweeper.vercel.app/" target="_blank">NeoSweeper</a></li>
-                <li><a href="https://neo-sudoku.vercel.app/" target="_blank">NeoSudoku</a></li>
-                <li><a href="https://neo-2048.vercel.app/" target="_blank">Neo2048</a></li>
-                <li><a href="https://neo-tetris.vercel.app/" target="_blank">NeoTetris</a></li>
-            </ul>
-        </div>
-        <div class="footer-section">
-            <h4>Projects</h4>
-            <ul>
-                <li><a href="https://lap-insight-sigma.vercel.app/" target="_blank">LapInsight</a></li>
-                <li><a href="https://github.com/lazzerex/task-flow" target="_blank">TaskFlow</a></li>
-                <li><a href="https://github.com/lazzerex/flavor-link" target="_blank">FlavorLink</a></li>
-                <li><a href="https://github.com/lazzerex/pixel-forge" target="_blank">PixelForge</a></li>
-            </ul>
-        </div>
-        <div class="footer-section">
-            <h4>Connect</h4>
-            <ul>
-                <li><a href="https://lazzerex-blog.vercel.app/" target="_blank">Blog</a></li>
-                <li><a href="https://github.com/lazzerex" target="_blank">GitHub</a></li>
-                <li><a href="mailto:nambinh236@gmail.com">Email</a></li>
-                <li><a href="https://digital-labs-nine.vercel.app/" target="_blank">Digital Labs</a></li>
-
-            </ul>
-        </div>
-        <!-- footer-bottom moved to footer below -->
-        <div class="footer-bottom">
-            <p>© 2025 Lazzerex. Building the future.</p>
-        </div>
-    </div>
