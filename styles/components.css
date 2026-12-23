@@ -1517,16 +1517,41 @@
 }
 
 /* --------------------------------------------------------------------------
-   04. DEDICATED INTERACTIVE SYSTEMS SANDBOX (2-Tab Aegis + PebbleDB)
+   04. DEDICATED INTERACTIVE SYSTEMS SANDBOX (3-Engine Elastic Tab Workbench)
    -------------------------------------------------------------------------- */
+.sandbox-section__stage {
+  will-change: transform;
+  transform-origin: center top;
+}
+
 .sandbox-tabs {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 0.85rem;
 }
 
+.sandbox-tabs__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 420ms var(--ease-expo),
+    width 420ms var(--ease-expo),
+    height 420ms var(--ease-expo),
+    opacity 200ms ease;
+  will-change: transform, width;
+}
+
 .sandbox-tab {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -1538,7 +1563,7 @@
   color: var(--muted);
   font-size: 0.86rem;
   font-weight: 600;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition: background-color 180ms ease, color 220ms ease, border-color 180ms ease;
 }
 
 .sandbox-tab:hover {
@@ -1547,9 +1572,21 @@
 }
 
 .sandbox-tab[aria-selected="true"] {
-  background: var(--ink);
+  background: transparent;
   color: var(--bg);
-  border-color: var(--ink);
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sandbox-tabs__indicator {
+    display: none;
+  }
+
+  .sandbox-tab[aria-selected="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
 }
 
 .sandbox__live-line {
@@ -1821,34 +1858,31 @@
   background: var(--stage-surface-raised);
 }
 
-.lab-track {
+.lab-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-inline: var(--gutter);
+  padding-block: 0.35rem 1.25rem;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.lab-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.lab-rail {
   display: flex;
   gap: 1.35rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
-  padding-inline: var(--gutter);
-  padding-bottom: 1rem;
-  cursor: grab;
-  scrollbar-width: thin;
-  scrollbar-color: var(--stage-line-strong) transparent;
-}
-
-.lab-track.is-gliding {
-  scroll-snap-type: none;
-}
-
-.lab-track.is-dragging {
-  cursor: grabbing;
-  scroll-snap-type: none;
-  user-select: none;
+  width: max-content;
+  will-change: transform;
 }
 
 .lab-card {
   position: relative;
-  flex: 0 0 min(86vw, 410px);
-  scroll-snap-align: start;
+  flex: 0 0 min(84vw, 404px);
   border: 1px solid var(--stage-line);
   border-radius: var(--radius-lg);
   background: var(--stage-surface);
@@ -1858,11 +1892,16 @@
   justify-content: space-between;
   gap: 1.1rem;
   transform: skewX(var(--lab-skew, 0deg));
-  transition: border-color 200ms ease, transform 320ms var(--ease-expo);
+  transition: border-color 220ms ease, transform 320ms var(--ease-expo);
 }
 
 .lab-card.is-current {
-  border-color: rgba(91, 155, 255, 0.36);
+  border-color: rgba(91, 155, 255, 0.5);
+}
+
+.lab-card.is-current .card-reticle {
+  opacity: 0.9;
+  transform: scale(1);
 }
 
 .lab-card:hover {
@@ -2314,6 +2353,14 @@
   border-bottom-color: var(--accent);
 }
 
+.inline-link--btn {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
 .archive-empty {
   padding: 2.75rem 1.5rem;
   text-align: center;
@@ -2414,6 +2461,53 @@
   border-radius: var(--radius-md);
   background: var(--bg);
   padding: 1.5rem;
+  transform-style: preserve-3d;
+  --cx: 50%;
+  --cy: 50%;
+}
+
+/* Precision Pointer-Tracking Optical Crosshair Hairlines (Zero Glow) */
+.portrait-crosshair {
+  position: absolute;
+  pointer-events: none;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  z-index: 2;
+}
+
+.portrait-crosshair--x {
+  left: 0;
+  right: 0;
+  height: 1px;
+  top: var(--cy);
+}
+
+.portrait-crosshair--y {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  left: var(--cx);
+}
+
+.portrait-editorial__plate.is-tracking .portrait-crosshair {
+  opacity: 0.42;
+}
+
+.portrait-editorial__emblem {
+  position: relative;
+  z-index: 1;
+  width: 144px;
+  height: 144px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  border: 1px solid var(--line-strong);
+  transition: transform 340ms var(--ease-expo), border-color 220ms ease;
+}
+
+.portrait-frame:hover .portrait-editorial__emblem {
+  transform: translate3d(0, -3px, 24px) scale(1.03);
+  border-color: var(--accent);
 }
 
 /* Crisp 1px Cobalt Optical Drafting Scanline on Entry & Hover (Zero Glow) */
@@ -2457,15 +2551,9 @@
 .portrait-editorial__corner--bl { bottom: 0.65rem; left: 0.65rem; border-bottom-width: 1.5px; border-left-width: 1.5px; }
 .portrait-editorial__corner--br { bottom: 0.65rem; right: 0.65rem; border-bottom-width: 1.5px; border-right-width: 1.5px; }
 
-.portrait-editorial__emblem {
-  width: 144px;
-  height: 144px;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-  border: 1px solid var(--line-strong);
-}
-
 .portrait-editorial__monogram {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   letter-spacing: 0.08em;
@@ -2480,10 +2568,35 @@
 }
 
 .fact-cell {
+  position: relative;
+  overflow: hidden;
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
+  transition: border-color 200ms ease, transform 240ms var(--ease-expo);
+}
+
+.fact-cell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 420ms var(--ease-expo);
+}
+
+.fact-cell:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.fact-cell:hover::before {
+  transform: scaleX(1);
 }
 
 .fact-cell__label {
@@ -2503,8 +2616,77 @@
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
-  margin-bottom: 2.75rem;
+  margin-bottom: 2rem;
   max-width: 64ch;
+}
+
+/* Section 05 Engineering Stack-Span Architecture Depth Bar */
+.about-span {
+  --span-progress: 0.25;
+  margin-bottom: 1.85rem;
+  padding: 0.9rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.about-span__track {
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.about-span__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--span-progress));
+  transition: transform 460ms var(--ease-expo);
+}
+
+.about-span__nodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.75rem;
+}
+
+@media (min-width: 680px) {
+  .about-span__nodes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.about-span__node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  transition: color 200ms ease, transform 220ms var(--ease-expo);
+}
+
+.about-span__node .mono {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.about-span__node.is-lit {
+  color: var(--ink);
+}
+
+.about-span__node.is-focus {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.about-span__node.is-focus .mono {
+  color: var(--accent);
 }
 
 .capability-card {
@@ -2517,25 +2699,62 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  transition: border-color 200ms ease, transform 240ms var(--ease-expo);
+  transform-style: preserve-3d;
+  transition: border-color 220ms ease, transform 360ms var(--ease-expo);
 }
 
-/* Crisp Top-Edge Architectural Trace Bar on Capability Cards (Zero Glow) */
+.capability-card.is-tilting {
+  transition: border-color 220ms ease;
+}
+
+.capability-card__watermark {
+  position: absolute;
+  top: -0.2rem;
+  right: 0.65rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 4.5rem;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--ink);
+  opacity: 0.045;
+  pointer-events: none;
+  user-select: none;
+  transition: transform 420ms var(--ease-expo), opacity 260ms ease, color 260ms ease;
+}
+
+.capability-card:hover .capability-card__watermark {
+  opacity: 0.12;
+  color: var(--accent);
+  transform: translate3d(-6px, 6px, 0);
+}
+
+/* Crisp Opposing Top & Bottom Architectural Trace Rails on Capability Cards (Zero Glow) */
+.capability-card::before,
 .capability-card::after {
   content: "";
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--accent);
   pointer-events: none;
-  transform-origin: var(--mx, 0%) center;
   transform: scaleX(0);
-  transition: transform 340ms var(--ease-expo);
+  transition: transform 380ms var(--ease-expo);
 }
 
-.capability-card > * {
+.capability-card::after {
+  top: 0;
+  background: var(--accent);
+  transform-origin: var(--mx, 0%) center;
+}
+
+.capability-card::before {
+  bottom: 0;
+  background: var(--signal-live);
+  transform-origin: right center;
+}
+
+.capability-card > *:not(.capability-card__watermark) {
   position: relative;
   z-index: 1;
 }
@@ -2543,12 +2762,22 @@
 .capability-card:hover,
 .capability-card:focus-within {
   border-color: var(--line-strong);
-  transform: translateY(-3px);
 }
 
+.capability-card:hover::before,
 .capability-card:hover::after,
+.capability-card:focus-within::before,
 .capability-card:focus-within::after {
   transform: scaleX(1);
+}
+
+/* Neighboring chip micro-spring ripple inside Capability Cards */
+.capability-card .stack-list li {
+  transition: opacity 420ms var(--ease-expo), transform 260ms var(--ease-expo);
+}
+
+.capability-card .stack-list li.is-chip-neighbor {
+  transform: translate3d(0, -3px, 0);
 }
 
 .capability-card__head {
