@@ -29,6 +29,7 @@ export function initMotionEngine() {
   initSplitReveals(prefersReduced);
   initScrambleIndices(prefersReduced);
   initWordScrub(prefersReduced);
+  initBioScrub(prefersReduced);
   initScrollLines(prefersReduced);
 
   if (prefersReduced) return;
@@ -40,15 +41,16 @@ export function initMotionEngine() {
     initSmoothWheelScroll();
     initMagneticButtons();
     initTiltCards();
+    initMonolithParallax();
     initCursorFollower();
   }
 }
 
 /**
- * Full-Viewport 6-Blade Architectural 3D Canvas Boot Preloader:
- * - Renders a live 3D isometric wireframe assembly of the 4 system layers (Kernel -> Web)
- * - Streams kernel-to-web boot telemetry, monumental 00->100 counter, and 4 layer lock LEDs
- * - Opens 6 vertical milled slate blades in a staggered wave revealing the live Hero
+ * Bright Editorial 3D Faceted Sculpture + Real-Imagery Kinetic Reel Preloader:
+ * - Renders a real-time 3D directional-lit rotating torus sculpture behind a crisp alabaster stage
+ * - Rapidly cross-cuts through real shipped project captures & photography synced to 00 -> 100%
+ * - Stagger-wipes 6 vertical bright alabaster shutter blades upward to reveal the Midnight Slate Hero
  */
 function initIntroShutter(prefersReduced) {
   const shutter = document.getElementById('intro-shutter');
@@ -58,20 +60,48 @@ function initIntroShutter(prefersReduced) {
   const pctEl = document.getElementById('intro-pct');
   const barEl = document.getElementById('intro-progress-bar');
   const stageEl = document.getElementById('intro-stage-label');
-  const logLines = Array.from(document.querySelectorAll('#intro-log .intro-log__line'));
-  const layerPips = Array.from(document.querySelectorAll('[data-boot-pip]'));
-  const stages = ['04 / KERNEL & eBPF', '03 / STORAGE & CLI', '02 / PROXY & API', '01 / WEB & APP'];
+  const captionEl = document.getElementById('intro-reel-caption');
+  const idxEl = document.getElementById('intro-reel-idx');
+  const slides = Array.from(document.querySelectorAll('#intro-reel .intro-reel__slide'));
+
+  const reelMeta = [
+    { stage: '01 / WordRush', caption: 'WordRush · Multiplayer Web App' },
+    { stage: '02 / Aegis L4', caption: 'Aegis · Go & Rust L4 Proxy' },
+    { stage: '03 / Shizu', caption: 'Shizu · Rust Terminal Editor' },
+    { stage: '04 / Rustrial OS', caption: 'Rustrial OS · x86-64 Kernel' },
+    { stage: '05 / Portfolio', caption: 'H. S. Nam Bình · Selected Works' }
+  ];
+
+  // Precompute 3D torus surface vertices (bright architectural sculpture)
+  const U_STEPS = 22;
+  const V_STEPS = 10;
+  const R_MAJOR = 1.65;
+  const R_MINOR = 0.48;
+  const torusPts = [];
+  for (let i = 0; i < U_STEPS; i++) {
+    const u = (i / U_STEPS) * Math.PI * 2;
+    const row = [];
+    for (let j = 0; j < V_STEPS; j++) {
+      const v = (j / V_STEPS) * Math.PI * 2;
+      const x = (R_MAJOR + R_MINOR * Math.cos(v)) * Math.cos(u);
+      const y = (R_MAJOR + R_MINOR * Math.cos(v)) * Math.sin(u);
+      const z = R_MINOR * Math.sin(v);
+      row.push([x, y, z]);
+    }
+    torusPts.push(row);
+  }
 
   let bootRaf = 0;
   let liftTimer = 0;
   let hideTimer = 0;
+  let lastSlideIdx = -1;
 
   const drawBootCanvas = (progress, now) => {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const w = window.innerWidth;
     const h = window.innerHeight;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -83,133 +113,104 @@ function initIntroShutter(prefersReduced) {
 
     const cx = w * 0.5;
     const cy = h * 0.5;
-    const scale = Math.min(w, h) * 0.24;
+    const scale = Math.min(w, h) * (0.28 + progress * 0.04);
 
-    // 1. Subtle architectural crosshair axes & calibration ticks
-    ctx.save();
-    ctx.strokeStyle = 'rgba(243, 245, 248, 0.08)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - scale * 1.9, cy);
-    ctx.lineTo(cx + scale * 1.9, cy);
-    ctx.moveTo(cx, cy - scale * 1.45);
-    ctx.lineTo(cx, cy + scale * 1.45);
-    ctx.stroke();
+    const ax = 0.65 + progress * 0.9 + now * 0.00025;
+    const ay = 0.4 + progress * 1.45 + now * 0.00035;
+    const cosX = Math.cos(ax);
+    const sinX = Math.sin(ax);
+    const cosY = Math.cos(ay);
+    const sinY = Math.sin(ay);
 
-    // Precision outer reticle ring locking inward as progress climbs
-    const ringR = scale * (1.55 - progress * 0.32);
-    ctx.strokeStyle = 'rgba(91, 155, 255, 0.22)';
-    ctx.setLineDash([6, 8]);
-    ctx.beginPath();
-    ctx.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    // Transform vertices
+    const proj = [];
+    for (let i = 0; i < U_STEPS; i++) {
+      const row = [];
+      for (let j = 0; j < V_STEPS; j++) {
+        const [x0, y0, z0] = torusPts[i][j];
+        // Rotate Y then X
+        const x1 = x0 * cosY + z0 * sinY;
+        const z1 = -x0 * sinY + z0 * cosY;
+        const y2 = y0 * cosX - z1 * sinX;
+        const z2 = y0 * sinX + z1 * cosX;
 
-    // Rotating calibration ticks on reticle
-    for (let i = 0; i < 4; i++) {
-      const ang = (i * Math.PI) / 2 + progress * 0.55;
-      const x1 = cx + Math.cos(ang) * (ringR - 8);
-      const y1 = cy + Math.sin(ang) * (ringR - 8);
-      const x2 = cx + Math.cos(ang) * (ringR + 8);
-      const y2 = cy + Math.sin(ang) * (ringR + 8);
-      ctx.strokeStyle = i % 2 === 0 ? 'rgba(91, 155, 255, 0.55)' : 'rgba(243, 245, 248, 0.25)';
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
+        const persp = 5.4 / (5.4 + z2);
+        row.push({
+          x: cx + x1 * scale * persp,
+          y: cy + y2 * scale * persp,
+          x3: x1,
+          y3: y2,
+          z3: z2
+        });
+      }
+      proj.push(row);
     }
 
-    // 2. Central vertical Cobalt data spine
-    const spineTop = cy - scale * 0.85;
-    const spineBot = cy + scale * 0.85;
-    ctx.strokeStyle = 'rgba(91, 155, 255, 0.28)';
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(cx, spineBot);
-    ctx.lineTo(cx, spineBot - (spineBot - spineTop) * progress);
-    ctx.stroke();
+    // Build directional-lit facets & painter-sort back-to-front
+    const faces = [];
+    const lx = -0.45;
+    const ly = -0.65;
+    const lz = -0.61;
 
-    // 3. 4 Isometric Wireframe Architecture Plates assembling from Kernel (bottom) -> Web (top)
-    const labels = ['04 // KERNEL', '03 // STORAGE', '02 // PROXY', '01 // WEB'];
-    const plateW = scale * 1.05;
-    const plateH = scale * 0.44;
-    const spacing = scale * 0.42;
+    for (let i = 0; i < U_STEPS; i++) {
+      const ni = (i + 1) % U_STEPS;
+      for (let j = 0; j < V_STEPS; j++) {
+        const nj = (j + 1) % V_STEPS;
+        const p0 = proj[i][j];
+        const p1 = proj[ni][j];
+        const p2 = proj[ni][nj];
+        const p3 = proj[i][nj];
 
-    for (let i = 0; i < 4; i++) {
-      const layerStart = i * 0.2;
-      const local = Math.min(1, Math.max(0, (progress - layerStart) / 0.28));
-      if (local <= 0) continue;
+        const ux = p1.x3 - p0.x3;
+        const uy = p1.y3 - p0.y3;
+        const uz = p1.z3 - p0.z3;
+        const vx = p3.x3 - p0.x3;
+        const vy = p3.y3 - p0.y3;
+        const vz = p3.z3 - p0.z3;
 
-      const eased = 1 - Math.pow(1 - local, 3);
-      const targetY = cy + spacing * 1.5 - i * spacing;
-      const y = targetY + (1 - eased) * 44;
-      const pw = plateW * (0.86 + 0.14 * eased);
-      const ph = plateH * (0.86 + 0.14 * eased);
-      const isTop = i === 3;
-      const activeLayer = Math.min(3, Math.floor(progress * 4)) === i;
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        nx /= len;
+        ny /= len;
+        nz /= len;
 
-      // Isometric diamond corners
-      const topPt = { x: cx, y: y - ph };
-      const rightPt = { x: cx + pw, y };
-      const botPt = { x: cx, y: y + ph };
-      const leftPt = { x: cx - pw, y };
+        // Back-face cull for crisp solid architectural form
+        if (nz > 0.15) continue;
 
-      ctx.beginPath();
-      ctx.moveTo(topPt.x, topPt.y);
-      ctx.lineTo(rightPt.x, rightPt.y);
-      ctx.lineTo(botPt.x, botPt.y);
-      ctx.lineTo(leftPt.x, leftPt.y);
-      ctx.closePath();
-
-      ctx.fillStyle = activeLayer
-        ? `rgba(91, 155, 255, ${(0.14 * eased).toFixed(3)})`
-        : `rgba(18, 22, 31, ${(0.72 * eased).toFixed(3)})`;
-      ctx.fill();
-
-      ctx.strokeStyle = activeLayer || isTop
-        ? `rgba(91, 155, 255, ${(0.92 * eased).toFixed(3)})`
-        : `rgba(243, 245, 248, ${(0.34 * eased).toFixed(3)})`;
-      ctx.lineWidth = activeLayer ? 1.7 : 1.1;
-      ctx.stroke();
-
-      // Internal blueprint cross-grid lines on each isometric plate
-      ctx.strokeStyle = `rgba(243, 245, 248, ${(0.09 * eased).toFixed(3)})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo((topPt.x + leftPt.x) * 0.5, (topPt.y + leftPt.y) * 0.5);
-      ctx.lineTo((rightPt.x + botPt.x) * 0.5, (rightPt.y + botPt.y) * 0.5);
-      ctx.moveTo((topPt.x + rightPt.x) * 0.5, (topPt.y + rightPt.y) * 0.5);
-      ctx.lineTo((leftPt.x + botPt.x) * 0.5, (leftPt.y + botPt.y) * 0.5);
-      ctx.stroke();
-
-      // Corner vertex squares
-      const pts = [topPt, rightPt, botPt, leftPt];
-      ctx.fillStyle = activeLayer ? '#5B9BFF' : 'rgba(243, 245, 248, 0.55)';
-      pts.forEach((pt) => {
-        ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
-      });
-
-      // Layer callout tag on right side (desktop/tablet)
-      if (w >= 640) {
-        ctx.strokeStyle = activeLayer ? 'rgba(91, 155, 255, 0.7)' : 'rgba(243, 245, 248, 0.2)';
-        ctx.beginPath();
-        ctx.moveTo(rightPt.x + 6, rightPt.y);
-        ctx.lineTo(rightPt.x + 32, rightPt.y);
-        ctx.stroke();
-
-        ctx.font = '600 10px "IBM Plex Mono", monospace';
-        ctx.fillStyle = activeLayer ? '#5B9BFF' : `rgba(152, 162, 179, ${(0.85 * eased).toFixed(2)})`;
-        ctx.fillText(labels[i], rightPt.x + 38, rightPt.y + 3);
+        const diff = Math.max(0, -(nx * lx + ny * ly + nz * lz));
+        const spec = Math.pow(Math.max(0, -(nx * -0.25 + ny * -0.45 + nz * -0.85)), 12);
+        const depth = (p0.z3 + p1.z3 + p2.z3 + p3.z3) * 0.25;
+        faces.push({ p0, p1, p2, p3, diff, spec, depth });
       }
     }
 
-    // Traveling Emerald/Cobalt telemetry pulse ascending the central spine
-    const pulseT = (now * 0.0022) % 1;
-    const py = spineBot - (spineBot - spineTop) * pulseT * progress;
-    ctx.fillStyle = '#34D399';
-    ctx.fillRect(cx - 2.5, py - 6, 5, 12);
+    faces.sort((a, b) => b.depth - a.depth);
 
-    ctx.restore();
+    faces.forEach((f) => {
+      ctx.beginPath();
+      ctx.moveTo(f.p0.x, f.p0.y);
+      ctx.lineTo(f.p1.x, f.p1.y);
+      ctx.lineTo(f.p2.x, f.p2.y);
+      ctx.lineTo(f.p3.x, f.p3.y);
+      ctx.closePath();
+
+      // Bright studio aluminum-silver + crisp cobalt specular facets
+      const r = Math.round(218 + f.diff * 35 - f.spec * 65);
+      const g = Math.round(225 + f.diff * 28 - f.spec * 30);
+      const b = Math.round(238 + f.diff * 17);
+      ctx.fillStyle = f.spec > 0.38
+        ? `rgba(29, 78, 216, ${(0.22 + f.spec * 0.55).toFixed(3)})`
+        : `rgba(${r}, ${g}, ${b}, 0.84)`;
+      ctx.fill();
+
+      ctx.strokeStyle = f.spec > 0.25
+        ? 'rgba(29, 78, 216, 0.38)'
+        : 'rgba(15, 23, 42, 0.09)';
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    });
   };
 
   const runBootSequence = (forceReplay = false) => {
@@ -227,7 +228,6 @@ function initIntroShutter(prefersReduced) {
       shutter.classList.remove('is-lifted');
       shutter.hidden = false;
       document.documentElement.removeAttribute('data-intro');
-      // Restart SVG stroke animations cleanly
       shutter.querySelectorAll('.intro-shutter__svg path, .intro-shutter__svg rect').forEach((node) => {
         node.style.animation = 'none';
         void node.getBoundingClientRect();
@@ -235,38 +235,32 @@ function initIntroShutter(prefersReduced) {
       });
     }
 
-    logLines.forEach((l) => l.classList.remove('is-active'));
-    layerPips.forEach((p) => p.classList.remove('is-locked'));
+    lastSlideIdx = -1;
 
     try {
       sessionStorage.setItem('lazzerex_intro_seen', '1');
-    } catch {
-      // Ignore restricted storage contexts
-    }
+    } catch {}
 
-    const duration = 1120;
+    const duration = 1180;
     let start = null;
 
     const animateBoot = (now) => {
       if (start === null) start = now;
       const raw = Math.min(1, Math.max(0, (now - start) / duration));
-      const eased = 1 - Math.pow(1 - raw, 3);
+      const eased = 1 - Math.pow(1 - raw, 2.6);
       const pct = Math.round(eased * 100);
 
       if (pctEl) pctEl.textContent = String(pct).padStart(2, '0');
       if (barEl) barEl.style.transform = `scaleX(${eased.toFixed(3)})`;
-      if (stageEl) {
-        const idx = Math.max(0, Math.min(stages.length - 1, Math.floor(eased * stages.length)));
-        stageEl.textContent = stages[idx];
-      }
 
-      // Reveal boot telemetry lines & layer lock LEDs progressively
-      logLines.forEach((line, idx) => {
-        if (raw >= idx * 0.17) line.classList.add('is-active');
-      });
-      layerPips.forEach((pip, idx) => {
-        if (raw >= idx * 0.22 + 0.08) pip.classList.add('is-locked');
-      });
+      const slideIdx = Math.min(reelMeta.length - 1, Math.floor(raw * reelMeta.length));
+      if (slideIdx !== lastSlideIdx) {
+        lastSlideIdx = slideIdx;
+        slides.forEach((img, i) => img.classList.toggle('is-active', i === slideIdx));
+        if (stageEl) stageEl.textContent = reelMeta[slideIdx].stage;
+        if (captionEl) captionEl.textContent = reelMeta[slideIdx].caption;
+        if (idxEl) idxEl.textContent = `${String(slideIdx + 1).padStart(2, '0')} / ${String(reelMeta.length).padStart(2, '0')}`;
+      }
 
       drawBootCanvas(eased, now);
 
@@ -275,7 +269,6 @@ function initIntroShutter(prefersReduced) {
         return;
       }
 
-      // Trigger staggered 6-blade vertical domino reveal into the live Hero
       liftTimer = window.setTimeout(() => {
         shutter.classList.add('is-lifted');
         document.documentElement.setAttribute('data-intro', 'done');
@@ -502,6 +495,45 @@ function initScrambleIndices(prefersReduced) {
   );
 
   indices.forEach((el) => io.observe(el));
+}
+
+/**
+ * Scroll-scrubbed editorial reading contrast progression for Section 05 About bio paragraphs.
+ * Each paragraph illuminates smoothly to full crisp ink as it enters center viewport.
+ */
+function initBioScrub(prefersReduced) {
+  const paras = Array.from(document.querySelectorAll('[data-bio-scrub] .bio-para'));
+  if (paras.length === 0) return;
+
+  if (prefersReduced) {
+    paras.forEach((p) => (p.style.opacity = '1'));
+    return;
+  }
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    paras.forEach((p) => {
+      const rect = p.getBoundingClientRect();
+      const center = rect.top + rect.height * 0.5;
+      const dist = Math.abs(center - vh * 0.46) / (vh * 0.5);
+      const focus = Math.max(0, Math.min(1, 1 - dist * 0.85));
+      const opacity = 0.48 + focus * 0.52;
+      p.style.opacity = opacity.toFixed(3);
+    });
+  };
+
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
 }
 
 function initScrollLines(prefersReduced) {
@@ -798,6 +830,10 @@ function initSandboxTilt() {
 
     const progress = Math.min(1, Math.max(0, (vh * 0.94 - rect.top) / (vh * 0.52)));
     const eased = 1 - Math.pow(1 - progress, 3);
+    if (eased >= 0.992) {
+      stage.style.transform = '';
+      return;
+    }
     const rx = (1 - eased) * 8.5;
     const ty = (1 - eased) * 18;
     const sc = 0.965 + eased * 0.035;
@@ -826,6 +862,27 @@ function initMagneticButtons() {
     });
     btn.addEventListener('pointerleave', () => {
       btn.style.transform = 'translate3d(0, 0, 0)';
+    });
+  });
+}
+
+function initMonolithParallax() {
+  document.querySelectorAll('[data-monolith]').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const shiftX = ((x - 0.5) * -14).toFixed(2);
+      const shiftY = ((y - 0.5) * -10).toFixed(2);
+      card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+      card.style.setProperty('--px', `${shiftX}px`);
+      card.style.setProperty('--py', `${shiftY}px`);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--px', '0px');
+      card.style.setProperty('--py', '0px');
     });
   });
 }
