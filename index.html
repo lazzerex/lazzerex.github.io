@@ -46,7 +46,7 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- First-Visit 6-Blade Architectural 3D Boot Preloader -->
+  <!-- First-Visit Bright Editorial 3D + Real-Imagery Preloader -->
   <div class="intro-shutter" id="intro-shutter" aria-hidden="true">
     <div class="intro-blades">
       <div class="intro-blade" style="--blade-i: 0"></div>
@@ -64,40 +64,41 @@
         <div class="intro-shutter__identity">
           <div class="intro-shutter__logo-wrap">
             <svg class="intro-shutter__svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <rect class="intro-svg__frame" x="4" y="4" width="56" height="56" rx="12" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.5"/>
+              <rect class="intro-svg__frame" x="4" y="4" width="56" height="56" rx="12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
               <path class="intro-svg__l" d="M18 16V46H46" stroke="currentColor" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
               <path class="intro-svg__x1" d="M29 18L46 35" stroke="currentColor" stroke-width="3.8" stroke-linecap="square"/>
-              <path class="intro-svg__x2" d="M46 18L29 35" stroke="#5B9BFF" stroke-width="3.8" stroke-linecap="square"/>
-              <rect class="intro-svg__node" x="42.5" y="42.5" width="7" height="7" fill="#5B9BFF"/>
+              <path class="intro-svg__x2" d="M46 18L29 35" stroke="#1D4ED8" stroke-width="3.8" stroke-linecap="square"/>
+              <rect class="intro-svg__node" x="42.5" y="42.5" width="7" height="7" fill="#1D4ED8"/>
             </svg>
           </div>
           <div class="intro-shutter__brand">
-            <span class="intro-shutter__name">H. S. NAM BÌNH</span>
-            <span class="intro-shutter__role">@LAZZEREX · SYSTEMS &amp; FULL-STACK</span>
+            <span class="intro-shutter__name">H. S. Nam Bình</span>
+            <span class="intro-shutter__role">Full-Stack &amp; Systems Developer</span>
           </div>
         </div>
 
         <div class="intro-shutter__coords">
-          <span class="intro-shutter__stage" id="intro-stage-label">04 / KERNEL &amp; eBPF</span>
-          <span class="intro-shutter__geo">10.8231°N · 106.6297°E · HCMC</span>
+          <span class="intro-shutter__stage" id="intro-stage-label">01 / WordRush</span>
+          <span class="intro-shutter__geo">Ho Chi Minh City</span>
         </div>
       </div>
 
-      <div class="intro-shutter__log" id="intro-log">
-        <span class="intro-log__line" data-log-idx="0">[0.014] boot x86_64::rustrial_kernel</span>
-        <span class="intro-log__line" data-log-idx="1">[0.210] attach ebpf::tracelet_ringbuf</span>
-        <span class="intro-log__line" data-log-idx="2">[0.440] mount lsm::pebbledb_sst</span>
-        <span class="intro-log__line" data-log-idx="3">[0.680] bind l4::aegis_tokio_plane</span>
-        <span class="intro-log__line" data-log-idx="4">[0.920] hydrate web::wordrush_edge</span>
+      <div class="intro-reel" id="intro-reel">
+        <div class="intro-reel__viewport">
+          <img class="intro-reel__slide is-active" src="assets/art/wordrush-artwork.webp" alt="" width="640" height="400" loading="eager">
+          <img class="intro-reel__slide" src="assets/art/aegis-artwork.webp" alt="" width="640" height="400" loading="eager">
+          <img class="intro-reel__slide" src="assets/art/shizu-artwork.webp" alt="" width="640" height="400" loading="eager">
+          <img class="intro-reel__slide" src="assets/art/rustrial-artwork.webp" alt="" width="640" height="400" loading="eager">
+          <img class="intro-reel__slide intro-reel__slide--photo" src="images/my-avatar.jfif" alt="" width="460" height="460" loading="eager">
+        </div>
+        <div class="intro-reel__meta">
+          <span id="intro-reel-caption">WordRush · Multiplayer Web App</span>
+          <span id="intro-reel-idx">01 / 05</span>
+        </div>
       </div>
 
       <div class="intro-shutter__bottom">
-        <div class="intro-shutter__layers" id="intro-layers">
-          <span class="intro-layer-pip" data-boot-pip="0"><i></i>04 KERNEL</span>
-          <span class="intro-layer-pip" data-boot-pip="1"><i></i>03 STORAGE</span>
-          <span class="intro-layer-pip" data-boot-pip="2"><i></i>02 PROXY</span>
-          <span class="intro-layer-pip" data-boot-pip="3"><i></i>01 WEB</span>
-        </div>
+        <p class="intro-shutter__tagline serif-italic">Selected works &amp; systems, 2024 to 2026.</p>
 
         <div class="intro-shutter__counter">
           <span class="intro-shutter__pct" id="intro-pct">00</span>
@@ -223,12 +224,7 @@
 
       <div class="container hero__content">
         <div class="hero__hud">
-          <div class="hero__hud-domains" aria-label="Engineering domains">
-            <span class="hero__hud-chip">SYSTEMS</span>
-            <span class="hero__hud-chip">NETWORKING</span>
-            <span class="hero__hud-chip">FULL-STACK</span>
-            <span class="hero__hud-chip">OBSERVABILITY</span>
-          </div>
+          <p class="hero__hud-line mono">SELECTED WORKS &amp; SYSTEMS · 2024 TO 2026</p>
           <div class="hero__hud-right">
             <span class="mono" data-hcmc-clock>HCMC · ICT</span>
             <button
@@ -362,6 +358,19 @@
 
     <!-- 02. EDITORIAL MANIFESTO (Kinetic Name Sweep + Scroll-Scrubbed Word Illumination) -->
     <section id="manifesto" class="manifesto-band" aria-labelledby="manifesto-heading">
+      <div class="section-backdrop manifesto-bg-stage" aria-hidden="true">
+        <img
+          class="section-backdrop__img section-backdrop__img--manifesto is-active"
+          src="assets/art/bg-manifesto-stone.webp"
+          alt=""
+          width="1600"
+          height="900"
+          loading="lazy"
+          data-parallax="0.07"
+          data-parallax-scale
+        >
+        <div class="section-backdrop__veil section-backdrop__veil--paper"></div>
+      </div>
       <div class="manifesto-kname" data-kinetic-name="H. S. NAM BÌNH" aria-hidden="true">H. S. NAM BÌNH</div>
       <div class="container manifesto-grid">
         <div class="manifesto-grid__left">
@@ -402,7 +411,20 @@
     </section>
 
     <!-- 03. SELECTED FLAGSHIP WORK (6 Studio Art-Directed Case Studies) -->
-    <section id="work" class="section section--flush" aria-labelledby="work-heading">
+    <section id="work" class="section section--flush work-band" aria-labelledby="work-heading">
+      <div class="section-backdrop section-backdrop--sticky work-bg-stage" aria-hidden="true">
+        <div class="section-backdrop__sticky">
+          <img
+            class="section-backdrop__img section-backdrop__img--work is-active"
+            src="assets/art/bg-work-gallery.webp"
+            alt=""
+            width="1600"
+            height="900"
+            loading="lazy"
+          >
+          <div class="section-backdrop__veil section-backdrop__veil--work"></div>
+        </div>
+      </div>
       <div class="container">
         <div class="section-head">
           <div class="section-head__title-col">
@@ -422,190 +444,272 @@
       </div>
     </section>
 
-    <!-- 04. DEDICATED INTERACTIVE SYSTEMS SANDBOX (Aegis L4 Proxy + PebbleDB LSM-Tree) -->
-    <section id="sandbox" class="section" aria-labelledby="sandbox-heading">
+    <!-- 04. DEDICATED INTERACTIVE SYSTEMS SANDBOX (Aegis L4 Proxy + PebbleDB LSM-Tree + Tracelet) -->
+    <section id="sandbox" class="section sandbox-band" aria-labelledby="sandbox-heading">
+      <div class="section-backdrop sandbox-bg-stage" id="sandbox-bg-stage" data-active-tab="tab-aegis" aria-hidden="true">
+        <img
+          class="section-backdrop__img section-backdrop__img--photo is-active"
+          src="assets/art/bg-sandbox-architecture.webp"
+          alt=""
+          width="1600"
+          height="900"
+          loading="lazy"
+          data-parallax="0.08"
+          data-parallax-scale
+        >
+        <div class="section-backdrop__veil section-backdrop__veil--sandbox"></div>
+        <span class="section-backdrop__word" id="sandbox-bg-word" data-parallax="-0.08">AEGIS L4</span>
+      </div>
       <div class="container sandbox-section-grid">
         <div class="sandbox-section__copy" data-reveal>
           <span class="section-index">02 / INTERACTIVE SANDBOX</span>
           <h2 id="sandbox-heading" style="margin-bottom: 1.15rem;" data-split-reveal>
             Poke the <span class="serif-italic">systems live.</span>
           </h2>
-          <p class="muted" id="sandbox-dynamic-lead" style="margin-bottom: 1.5rem;">
+          <p class="muted sandbox-copy__lead" id="sandbox-dynamic-lead">
             A live client-side simulation modeled on Aegis. Switch routing policies, fire traffic bursts, or trip any upstream node circuit breaker to watch L4 forwarding reroute in real time.
           </p>
-          <a id="sandbox-repo-link" href="https://github.com/lazzerex/aegis" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--pill" data-magnetic>Inspect Aegis Repo</a>
+
+          <dl class="sandbox-spec-ledger" aria-label="Active simulation specification">
+            <div class="sandbox-spec-ledger__row">
+              <dt class="mono">PLANE</dt>
+              <dd class="mono" id="sandbox-spec-plane">L4 TCP Data Plane</dd>
+            </div>
+            <div class="sandbox-spec-ledger__row">
+              <dt class="mono">RUNTIME</dt>
+              <dd class="mono" id="sandbox-spec-stack">Go 1.25 · Rust Tokio</dd>
+            </div>
+            <div class="sandbox-spec-ledger__row">
+              <dt class="mono">MECHANISM</dt>
+              <dd class="mono" id="sandbox-spec-focus">Circuit Breaker + Failover</dd>
+            </div>
+          </dl>
+
+          <a id="sandbox-repo-link" href="https://github.com/lazzerex/aegis" target="_blank" rel="noopener noreferrer" class="action-wipe" data-magnetic>
+            <span class="action-wipe__label" id="sandbox-repo-label">Inspect Aegis Repo</span>
+          </a>
         </div>
 
         <div class="sandbox-section__stage" data-sandbox-tilt data-reveal data-reveal-delay="1">
-          <div class="sandbox-tabs" id="sandbox-tablist" role="tablist" aria-label="Interactive system simulations">
-            <span class="sandbox-tabs__indicator" id="sandbox-tab-indicator" aria-hidden="true"></span>
-            <button
-              type="button"
-              class="sandbox-tab"
-              id="tab-aegis"
-              role="tab"
-              aria-selected="true"
-              aria-controls="panel-aegis"
-              tabindex="0"
-            >
-              <span class="mono">01</span> Aegis L4 Proxy
-            </button>
-            <button
-              type="button"
-              class="sandbox-tab"
-              id="tab-pebbledb"
-              role="tab"
-              aria-selected="false"
-              aria-controls="panel-pebbledb"
-              tabindex="-1"
-            >
-              <span class="mono">02</span> PebbleDB LSM-Tree
-            </button>
-            <button
-              type="button"
-              class="sandbox-tab"
-              id="tab-tracelet"
-              role="tab"
-              aria-selected="false"
-              aria-controls="panel-tracelet"
-              tabindex="-1"
-            >
-              <span class="mono">03</span> Tracelet eBPF
-            </button>
-          </div>
+          <div class="sandbox-console" id="sandbox-console">
+            <span class="sandbox-console__corner sandbox-console__corner--tl" aria-hidden="true"></span>
+            <span class="sandbox-console__corner sandbox-console__corner--tr" aria-hidden="true"></span>
+            <span class="sandbox-console__corner sandbox-console__corner--bl" aria-hidden="true"></span>
+            <span class="sandbox-console__corner sandbox-console__corner--br" aria-hidden="true"></span>
+            <span class="sandbox-console__beam" id="sandbox-console-beam" aria-hidden="true"></span>
 
-          <div id="panel-aegis" role="tabpanel" aria-labelledby="tab-aegis">
-            <div class="sandbox" aria-label="Interactive L4 proxy routing sandbox" data-cursor="PLAY">
-              <div class="sandbox__header">
-                <span class="sandbox__title">AEGIS_L4_SANDBOX.SIM</span>
-                <span class="sandbox__tag">L4 PROXY SIMULATION</span>
-              </div>
-
-              <div class="sandbox__stage">
-                <canvas
-                  id="proxy-canvas"
-                  class="sandbox__canvas"
-                  width="760"
-                  height="420"
-                  role="img"
-                  aria-label="Live canvas diagram showing packets routed from ingress through the Aegis L4 proxy to three upstream nodes. Click to send a burst or click any upstream node to trip its circuit breaker."
-                ></canvas>
-                <span class="sandbox__hint">Click canvas to burst traffic · Click a node to trip breaker</span>
-              </div>
-
-              <div class="sandbox__controls">
-                <div class="sandbox__row">
-                  <div class="sandbox__group" role="group" aria-label="Load balancing policy">
-                    <button type="button" class="chip-btn" data-sim-policy="round-robin" aria-pressed="true">Round Robin</button>
-                    <button type="button" class="chip-btn" data-sim-policy="least-conn" aria-pressed="false">Least Conn</button>
-                    <button type="button" class="chip-btn" data-sim-policy="weighted" aria-pressed="false">Weighted</button>
-                  </div>
-                  <div class="sandbox__group" role="group" aria-label="Simulation controls">
-                    <button type="button" id="sim-burst-btn" class="chip-btn">Burst +5</button>
-                    <button type="button" id="sim-pause-btn" class="chip-btn" aria-pressed="false">Pause</button>
-                    <button type="button" id="sim-reset-btn" class="chip-btn">Reset</button>
-                  </div>
-                </div>
-
-                <div class="sandbox__group" role="group" aria-label="Upstream circuit breakers">
-                  <button type="button" class="chip-btn chip-btn--danger" data-sim-node="0" aria-pressed="false">NODE 01: OK</button>
-                  <button type="button" class="chip-btn chip-btn--danger" data-sim-node="1" aria-pressed="false">NODE 02: OK</button>
-                  <button type="button" class="chip-btn chip-btn--danger" data-sim-node="2" aria-pressed="false">NODE 03: OK</button>
-                </div>
-
-                <div class="sandbox__stats">
-                  <span>Policy: <strong id="sim-policy-label">Round Robin</strong></span>
-                  <span>Routed: <strong id="sim-routed">0</strong></span>
-                  <span>Dropped (503): <strong id="sim-dropped">0</strong></span>
-                  <span>Avg Lat: <strong id="sim-latency">1.2ms</strong></span>
-                </div>
-                <p class="sandbox__live-line" id="sim-live-log" role="status" aria-live="polite">Aegis L4 plane online · forwarding TCP:443 via Round Robin.</p>
-              </div>
+            <div class="sandbox-tabs" id="sandbox-tablist" role="tablist" aria-label="Interactive system simulations">
+              <span class="sandbox-tabs__indicator" id="sandbox-tab-indicator" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="sandbox-tab"
+                id="tab-aegis"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-aegis"
+                tabindex="0"
+              >
+                <span class="sandbox-tab__top">
+                  <span class="mono sandbox-tab__idx">CH 01</span>
+                  <span class="sandbox-tab__pip" aria-hidden="true"></span>
+                </span>
+                <span class="sandbox-tab__name">Aegis L4 Proxy</span>
+                <span class="mono sandbox-tab__sub">TCP:443 · ROUTER</span>
+              </button>
+              <button
+                type="button"
+                class="sandbox-tab"
+                id="tab-pebbledb"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-pebbledb"
+                tabindex="-1"
+              >
+                <span class="sandbox-tab__top">
+                  <span class="mono sandbox-tab__idx">CH 02</span>
+                  <span class="sandbox-tab__pip" aria-hidden="true"></span>
+                </span>
+                <span class="sandbox-tab__name">PebbleDB LSM-Tree</span>
+                <span class="mono sandbox-tab__sub">WAL · BLOOM · SST</span>
+              </button>
+              <button
+                type="button"
+                class="sandbox-tab"
+                id="tab-tracelet"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-tracelet"
+                tabindex="-1"
+              >
+                <span class="sandbox-tab__top">
+                  <span class="mono sandbox-tab__idx">CH 03</span>
+                  <span class="sandbox-tab__pip" aria-hidden="true"></span>
+                </span>
+                <span class="sandbox-tab__name">Tracelet eBPF</span>
+                <span class="mono sandbox-tab__sub">RINGBUF · SYSCALL</span>
+              </button>
             </div>
-          </div>
 
-          <div id="panel-pebbledb" role="tabpanel" aria-labelledby="tab-pebbledb" hidden>
-            <div class="sandbox" aria-label="Interactive PebbleDB LSM-tree storage engine sandbox" data-cursor="PLAY">
-              <div class="sandbox__header">
-                <span class="sandbox__title">PEBBLEDB_LSM_ENGINE.SIM</span>
-                <span class="sandbox__tag">STORAGE ENGINE SIMULATION</span>
-              </div>
-
-              <div class="sandbox__stage">
-                <canvas
-                  id="lsm-canvas"
-                  class="sandbox__canvas"
-                  width="760"
-                  height="420"
-                  role="img"
-                  aria-label="Live canvas diagram showing PebbleDB write-ahead log, sorted MemTable, and leveled SSTables with 8-bit Bloom filters. Click canvas to write a key."
-                ></canvas>
-                <span class="sandbox__hint">Click canvas or PUT Key to write · Auto-flushes MemTable at 5 keys</span>
-              </div>
-
-              <div class="sandbox__controls">
-                <div class="sandbox__row">
-                  <div class="sandbox__group" role="group" aria-label="Storage write operations">
-                    <button type="button" id="lsm-put-btn" class="chip-btn">PUT Key</button>
-                    <button type="button" id="lsm-burst-btn" class="chip-btn">Burst +4</button>
-                    <button type="button" id="lsm-flush-btn" class="chip-btn">Flush MemTable</button>
+            <div class="sandbox-deck" id="sandbox-deck">
+              <div id="panel-aegis" class="sandbox-panel is-active" role="tabpanel" aria-labelledby="tab-aegis" aria-hidden="false">
+                <div class="sandbox" aria-label="Interactive L4 proxy routing sandbox" data-cursor="PLAY">
+                  <div class="sandbox__header">
+                    <span class="sandbox__title">AEGIS_L4_SANDBOX.SIM</span>
+                    <span class="sandbox__state"><span class="status-live__dot" aria-hidden="true"></span>L4 DATA PLANE</span>
                   </div>
-                  <div class="sandbox__group" role="group" aria-label="Storage read and maintenance operations">
-                    <button type="button" id="lsm-get-btn" class="chip-btn">GET Hit</button>
-                    <button type="button" id="lsm-miss-btn" class="chip-btn">GET Missing</button>
-                    <button type="button" id="lsm-compact-btn" class="chip-btn">Compact L0-&gt;L1</button>
-                    <button type="button" id="lsm-reset-btn" class="chip-btn">Reset</button>
+
+                  <div class="sandbox__stage" data-sandbox-viewport>
+                    <canvas
+                      id="proxy-canvas"
+                      class="sandbox__canvas"
+                      width="760"
+                      height="360"
+                      role="img"
+                      aria-label="Live canvas diagram showing packets routed from ingress through the Aegis L4 proxy to three upstream nodes. Click to send a burst or click any upstream node to trip its circuit breaker."
+                    ></canvas>
+                    <span class="sandbox__axis sandbox__axis--x" aria-hidden="true"></span>
+                    <span class="sandbox__axis sandbox__axis--y" aria-hidden="true"></span>
+                    <span class="sandbox__hint">Click canvas to burst traffic · Click any node to trip breaker</span>
                   </div>
-                </div>
 
-                <div class="sandbox__stats">
-                  <span>WAL: <strong id="lsm-wal-count">2</strong></span>
-                  <span>MemTable: <strong id="lsm-mem-count">2 / 5</strong></span>
-                  <span>SSTables: <strong id="lsm-sst-count">L0:1 · L1:1</strong></span>
-                </div>
-                <p class="sandbox__live-line" id="lsm-lookup-status" role="status" aria-live="polite">Engine ready. PUT keys or run GET lookups.</p>
-              </div>
-            </div>
-          </div>
+                  <div class="sandbox__controls">
+                    <div class="sandbox__control-rows">
+                      <div class="sandbox__row">
+                        <div class="sandbox__group" role="group" aria-label="Load balancing policy">
+                          <button type="button" class="chip-btn" data-sim-policy="round-robin" aria-pressed="true"><span>Round Robin</span></button>
+                          <button type="button" class="chip-btn" data-sim-policy="least-conn" aria-pressed="false"><span>Least Conn</span></button>
+                          <button type="button" class="chip-btn" data-sim-policy="weighted" aria-pressed="false"><span>Weighted</span></button>
+                        </div>
+                        <div class="sandbox__group" role="group" aria-label="Simulation controls">
+                          <button type="button" id="sim-burst-btn" class="chip-btn"><span>Burst +5</span></button>
+                          <button type="button" id="sim-pause-btn" class="chip-btn" aria-pressed="false"><span>Pause</span></button>
+                          <button type="button" id="sim-reset-btn" class="chip-btn"><span>Reset</span></button>
+                        </div>
+                      </div>
 
-          <div id="panel-tracelet" role="tabpanel" aria-labelledby="tab-tracelet" hidden>
-            <div class="sandbox" aria-label="Interactive Tracelet Linux eBPF kernel probe sandbox" data-cursor="PLAY">
-              <div class="sandbox__header">
-                <span class="sandbox__title">TRACELET_EBPF_PROBES.SIM</span>
-                <span class="sandbox__tag">KERNEL OBSERVABILITY SIMULATION</span>
-              </div>
+                      <div class="sandbox__group" role="group" aria-label="Upstream circuit breakers">
+                        <button type="button" class="chip-btn chip-btn--danger" data-sim-node="0" aria-pressed="false"><span>NODE 01: OK</span></button>
+                        <button type="button" class="chip-btn chip-btn--danger" data-sim-node="1" aria-pressed="false"><span>NODE 02: OK</span></button>
+                        <button type="button" class="chip-btn chip-btn--danger" data-sim-node="2" aria-pressed="false"><span>NODE 03: OK</span></button>
+                      </div>
+                    </div>
 
-              <div class="sandbox__stage">
-                <canvas
-                  id="ebpf-canvas"
-                  class="sandbox__canvas"
-                  width="760"
-                  height="420"
-                  role="img"
-                  aria-label="Live canvas diagram showing Linux eBPF kernel probes writing events through a zero-copy BPF ring buffer into a Rust userspace TUI stream. Click canvas to emit a syscall event."
-                ></canvas>
-                <span class="sandbox__hint">Click canvas to emit syscall · Toggle kernel tracepoints below</span>
-              </div>
-
-              <div class="sandbox__controls">
-                <div class="sandbox__row">
-                  <div class="sandbox__group" role="group" aria-label="Kernel eBPF tracepoints">
-                    <button type="button" class="chip-btn" data-ebpf-probe="exec" aria-pressed="true">EXEC: ON</button>
-                    <button type="button" class="chip-btn" data-ebpf-probe="open" aria-pressed="true">OPEN: ON</button>
-                    <button type="button" class="chip-btn" data-ebpf-probe="tcp" aria-pressed="true">TCP: ON</button>
-                  </div>
-                  <div class="sandbox__group" role="group" aria-label="eBPF stream controls">
-                    <button type="button" id="ebpf-burst-btn" class="chip-btn">Syscall Burst +6</button>
-                    <button type="button" id="ebpf-pause-btn" class="chip-btn" aria-pressed="false">Pause</button>
-                    <button type="button" id="ebpf-reset-btn" class="chip-btn">Reset</button>
+                    <div class="sandbox__telemetry">
+                      <div class="sandbox__stats">
+                        <span>Policy <strong id="sim-policy-label">Round Robin</strong></span>
+                        <span>Routed <strong id="sim-routed">0</strong></span>
+                        <span>Dropped <strong id="sim-dropped">0</strong></span>
+                        <span>Avg Lat <strong id="sim-latency">1.2ms</strong></span>
+                      </div>
+                      <p class="sandbox__live-line" id="sim-live-log" role="status" aria-live="polite">Aegis L4 plane online · forwarding TCP:443 via Round Robin.</p>
+                    </div>
                   </div>
                 </div>
+              </div>
 
-                <div class="sandbox__stats">
-                  <span>Captured Events: <strong id="ebpf-events-count">0</strong></span>
-                  <span>Ring Buffer: <strong id="ebpf-ring-load">0 / 12 slots</strong></span>
+              <div id="panel-pebbledb" class="sandbox-panel" role="tabpanel" aria-labelledby="tab-pebbledb" aria-hidden="true" inert>
+                <div class="sandbox" aria-label="Interactive PebbleDB LSM-tree storage engine sandbox" data-cursor="PLAY">
+                  <div class="sandbox__header">
+                    <span class="sandbox__title">PEBBLEDB_LSM_ENGINE.SIM</span>
+                    <span class="sandbox__state"><span class="status-live__dot" aria-hidden="true"></span>STORAGE ENGINE</span>
+                  </div>
+
+                  <div class="sandbox__stage" data-sandbox-viewport>
+                    <canvas
+                      id="lsm-canvas"
+                      class="sandbox__canvas"
+                      width="760"
+                      height="360"
+                      role="img"
+                      aria-label="Live canvas diagram showing PebbleDB write-ahead log, sorted MemTable, and leveled SSTables with 8-bit Bloom filters. Click canvas to write a key."
+                    ></canvas>
+                    <span class="sandbox__axis sandbox__axis--x" aria-hidden="true"></span>
+                    <span class="sandbox__axis sandbox__axis--y" aria-hidden="true"></span>
+                    <span class="sandbox__hint">Click canvas or PUT Key to write · Auto-flushes MemTable at 5 keys</span>
+                  </div>
+
+                  <div class="sandbox__controls">
+                    <div class="sandbox__control-rows">
+                      <div class="sandbox__row">
+                        <div class="sandbox__group" role="group" aria-label="Storage write operations">
+                          <button type="button" id="lsm-put-btn" class="chip-btn"><span>PUT Key</span></button>
+                          <button type="button" id="lsm-burst-btn" class="chip-btn"><span>Burst +4</span></button>
+                          <button type="button" id="lsm-flush-btn" class="chip-btn"><span>Flush MemTable</span></button>
+                        </div>
+                        <div class="sandbox__group" role="group" aria-label="Storage maintenance">
+                          <button type="button" id="lsm-compact-btn" class="chip-btn"><span>Compact L0-&gt;L1</span></button>
+                          <button type="button" id="lsm-reset-btn" class="chip-btn"><span>Reset</span></button>
+                        </div>
+                      </div>
+
+                      <div class="sandbox__group" role="group" aria-label="Bloom filter read probes">
+                        <button type="button" id="lsm-get-btn" class="chip-btn"><span>GET Hit (Probe Bloom)</span></button>
+                        <button type="button" id="lsm-miss-btn" class="chip-btn"><span>GET Missing (Bloom Skip)</span></button>
+                      </div>
+                    </div>
+
+                    <div class="sandbox__telemetry">
+                      <div class="sandbox__stats">
+                        <span>WAL <strong id="lsm-wal-count">2</strong></span>
+                        <span>MemTable <strong id="lsm-mem-count">2 / 5</strong></span>
+                        <span>SSTables <strong id="lsm-sst-count">L0:1 · L1:1</strong></span>
+                      </div>
+                      <p class="sandbox__live-line" id="lsm-lookup-status" role="status" aria-live="polite">Engine ready. PUT keys or run GET lookups.</p>
+                    </div>
+                  </div>
                 </div>
-                <p class="sandbox__live-line" id="ebpf-status" role="status" aria-live="polite">eBPF tracepoints attached. Toggle probes or fire a Syscall Burst.</p>
+              </div>
+
+              <div id="panel-tracelet" class="sandbox-panel" role="tabpanel" aria-labelledby="tab-tracelet" aria-hidden="true" inert>
+                <div class="sandbox" aria-label="Interactive Tracelet Linux eBPF kernel probe sandbox" data-cursor="PLAY">
+                  <div class="sandbox__header">
+                    <span class="sandbox__title">TRACELET_EBPF_PROBES.SIM</span>
+                    <span class="sandbox__state"><span class="status-live__dot" aria-hidden="true"></span>KERNEL RINGBUF</span>
+                  </div>
+
+                  <div class="sandbox__stage" data-sandbox-viewport>
+                    <canvas
+                      id="ebpf-canvas"
+                      class="sandbox__canvas"
+                      width="760"
+                      height="360"
+                      role="img"
+                      aria-label="Live canvas diagram showing Linux eBPF kernel probes writing events through a zero-copy BPF ring buffer into a Rust userspace TUI stream. Click canvas to emit a syscall event."
+                    ></canvas>
+                    <span class="sandbox__axis sandbox__axis--x" aria-hidden="true"></span>
+                    <span class="sandbox__axis sandbox__axis--y" aria-hidden="true"></span>
+                    <span class="sandbox__hint">Click canvas to emit syscall · Toggle kernel tracepoints below</span>
+                  </div>
+
+                  <div class="sandbox__controls">
+                    <div class="sandbox__control-rows">
+                      <div class="sandbox__row">
+                        <div class="sandbox__group" role="group" aria-label="Kernel eBPF tracepoints">
+                          <button type="button" class="chip-btn" data-ebpf-probe="exec" aria-pressed="true"><span>EXEC: ON</span></button>
+                          <button type="button" class="chip-btn" data-ebpf-probe="open" aria-pressed="true"><span>OPEN: ON</span></button>
+                          <button type="button" class="chip-btn" data-ebpf-probe="tcp" aria-pressed="true"><span>TCP: ON</span></button>
+                        </div>
+                        <div class="sandbox__group" role="group" aria-label="eBPF stream controls">
+                          <button type="button" id="ebpf-burst-btn" class="chip-btn"><span>Syscall Burst +6</span></button>
+                          <button type="button" id="ebpf-pause-btn" class="chip-btn" aria-pressed="false"><span>Pause</span></button>
+                          <button type="button" id="ebpf-reset-btn" class="chip-btn"><span>Reset</span></button>
+                        </div>
+                      </div>
+
+                      <div class="sandbox__group sandbox__group--note" aria-hidden="true">
+                        <span class="mono sandbox__rail-note">KERNEL HOOKS: sched_process_exec · sys_enter_openat · tcp_v4_connect</span>
+                      </div>
+                    </div>
+
+                    <div class="sandbox__telemetry">
+                      <div class="sandbox__stats">
+                        <span>Captured Events <strong id="ebpf-events-count">0</strong></span>
+                        <span>Ring Buffer <strong id="ebpf-ring-load">0 / 12 slots</strong></span>
+                      </div>
+                      <p class="sandbox__live-line" id="ebpf-status" role="status" aria-live="polite">eBPF tracepoints attached. Toggle probes or fire a Syscall Burst.</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -613,8 +717,23 @@
       </div>
     </section>
 
-    <!-- 05. INVERTED DARK SYSTEMS & TOOLING LAB (Drag-to-Scroll Snap Track) -->
+    <!-- 05. INVERTED DARK SYSTEMS & TOOLING LAB (Studio Macro Backdrop + GPU Conveyor) -->
     <section id="lab" class="lab-band" aria-labelledby="lab-heading">
+      <div class="section-backdrop lab-bg-stage" id="lab-bg-stage" aria-hidden="true">
+        <img
+          class="section-backdrop__img section-backdrop__img--lab is-active"
+          id="lab-bg-photo"
+          src="assets/art/bg-lab-sculpture.webp"
+          alt=""
+          width="1600"
+          height="900"
+          loading="lazy"
+          data-parallax="0.07"
+          data-parallax-scale
+        >
+        <div class="section-backdrop__veil section-backdrop__veil--stage"></div>
+        <span class="section-backdrop__word section-backdrop__word--lab" id="lab-ghost-title" data-parallax="0.07">PEBBLEDB</span>
+      </div>
       <div class="container">
         <div class="section-head">
           <div class="section-head__title-col">
@@ -652,7 +771,31 @@
     </section>
 
     <!-- 06. ENGINEERING ARCHIVE -->
-    <section id="archive" class="section" aria-labelledby="archive-heading">
+    <section id="archive" class="section archive-band" aria-labelledby="archive-heading">
+      <div class="section-backdrop section-backdrop--sticky archive-bg-stage" aria-hidden="true">
+        <div class="section-backdrop__sticky">
+          <img
+            class="section-backdrop__img section-backdrop__img--archive is-active"
+            src="assets/art/bg-archive-glass.webp"
+            alt=""
+            width="1600"
+            height="900"
+            loading="lazy"
+          >
+          <div class="section-backdrop__veil section-backdrop__veil--archive"></div>
+          <span class="section-backdrop__word section-backdrop__word--archive" id="archive-bg-word">ARCHIVE</span>
+        </div>
+      </div>
+      <div class="archive-hover-preview" id="archive-hover-preview" aria-hidden="true">
+        <div class="archive-preview__media">
+          <img id="archive-preview-img" src="assets/art/wordrush-artwork.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="archive-preview__tag mono" id="archive-preview-cat">FULL-STACK</span>
+        </div>
+        <div class="archive-preview__foot">
+          <strong id="archive-preview-title">Konbi</strong>
+          <span class="mono" id="archive-preview-year">2026</span>
+        </div>
+      </div>
       <div class="container">
         <div class="section-head">
           <div class="section-head__title-col">
@@ -697,8 +840,21 @@
       </div>
     </section>
 
-    <!-- 07. ABOUT, PORTRAIT FRAME & EVIDENCE-BACKED CAPABILITIES -->
-    <section id="about" class="section" aria-labelledby="about-heading">
+    <!-- 07. ABOUT, FULL-BLEED PORTRAIT & ARCHITECTURAL CAPABILITY MATRIX -->
+    <section id="about" class="section about-band" aria-labelledby="about-heading">
+      <div class="section-backdrop section-backdrop--sticky about-bg-stage" aria-hidden="true">
+        <div class="section-backdrop__sticky">
+          <img
+            class="section-backdrop__img section-backdrop__img--sakura is-active"
+            src="images/my-avatar.jfif"
+            alt=""
+            width="460"
+            height="460"
+            loading="lazy"
+          >
+          <div class="section-backdrop__veil section-backdrop__veil--about"></div>
+        </div>
+      </div>
       <div class="container about-grid">
         <div class="about-rail">
           <div class="portrait-frame" id="portrait-frame"></div>
@@ -729,14 +885,14 @@
             From user-facing interfaces <span class="serif-italic">down to bytes on the wire.</span>
           </h2>
 
-          <div class="about-story">
-            <p data-reveal>
+          <div class="about-story" data-bio-scrub>
+            <p class="bio-para">
               I am H. S. Nam Bình, a full-stack and systems developer who likes knowing what happens beneath the abstraction layer. I ship web products in Next.js, Vue, Laravel, and Go, and I spend my deep-dive hours writing Rust kernels, eBPF Linux tracers, LSM-tree storage engines, and terminal editors.
             </p>
-            <p class="muted" data-reveal data-reveal-delay="1">
+            <p class="bio-para">
               Most of my projects start from a concrete engineering question: how does a Layer 4 proxy coordinate circuit breakers across two runtimes, how does a storage engine compact SSTables without external crates, or how can a coding agent keep a human strictly in control of every diff.
             </p>
-            <p class="muted" data-reveal data-reveal-delay="2">
+            <p class="bio-para">
               Outside code, I write on my blog about technology, science, and culture, and collect song lyrics from Sakurazaka46, Porter Robinson, Official HIGE Dandism, Sakanaction, Yorushika, and Haruka Nakamura.
             </p>
           </div>
@@ -758,8 +914,9 @@
       </div>
     </section>
 
-    <!-- 08. LYRIC NOTEBOOK (Contrasting Editorial Interlude) -->
+    <!-- 08. LYRIC NOTEBOOK (Contrasting Editorial Interlude + Acoustic Wave) -->
     <section id="lyrics" class="section lyric-section" aria-labelledby="lyrics-heading">
+      <canvas id="lyric-wave-canvas" class="lyric__wave" aria-hidden="true"></canvas>
       <span class="lyric-glyph" aria-hidden="true" data-parallax="-0.12">“</span>
       <div class="container">
         <div class="lyric-box">
@@ -789,7 +946,7 @@
       </div>
     </section>
 
-    <!-- 09. MONUMENTAL CONTACT (Bookend 3D Architectural Horizon) -->
+    <!-- 09. MONUMENTAL CONTACT (Bookend 3D Directional-Lit Faceted Horizon) -->
     <section id="contact" class="section contact-section" aria-labelledby="contact-heading">
       <canvas id="contact-horizon-canvas" class="contact__horizon" aria-hidden="true"></canvas>
       <div class="container contact__inner">
