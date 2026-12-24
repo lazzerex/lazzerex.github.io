@@ -210,19 +210,23 @@ export function initEbpfSandbox() {
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      drawRoundedRect(probeX, boxY, probeW, boxH, 8);
+      drawRoundedRect(probeX, boxY, probeW, boxH, 2);
       ctx.fillStyle = palette.surface;
       ctx.fill();
       ctx.strokeStyle = on ? (idx === 2 ? palette.live : palette.accent) : palette.line;
-      ctx.lineWidth = on ? 1.5 : 1;
+      ctx.lineWidth = on ? 1.4 : 1;
       ctx.stroke();
+
+      // Active hardware notch bar on left edge
+      ctx.fillStyle = on ? (idx === 2 ? palette.live : palette.accent) : palette.line;
+      ctx.fillRect(probeX, boxY, 2.5, boxH);
 
       ctx.font = `600 ${compact ? 10 : 11}px "IBM Plex Mono", monospace`;
       ctx.fillStyle = on ? palette.ink : palette.muted;
-      ctx.fillText(p.title, probeX + 10, boxY + 20);
+      ctx.fillText(p.title, probeX + 12, boxY + 20);
       ctx.font = `400 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`;
       ctx.fillStyle = on ? (idx === 2 ? palette.live : palette.accent) : palette.muted;
-      ctx.fillText(on ? p.sub : 'detached', probeX + 10, boxY + 36);
+      ctx.fillText(on ? p.sub : 'detached', probeX + 12, boxY + 36);
     });
 
     // Wire from Ring Buffer to Userspace Feed
@@ -320,27 +324,29 @@ export function initEbpfSandbox() {
       ctx.fill();
     });
 
-    // Userspace Live Stream Panel
-    const feedY = 32;
-    const feedH = h - 76;
-    drawRoundedRect(feedX, feedY, feedW, feedH, 10);
-    ctx.fillStyle = palette.surface;
-    ctx.fill();
+    // Flush Hairline-Divided Userspace Live Stream Column (zero nested rounded card)
+    const feedY = 28;
+    const feedH = h - 62;
     ctx.strokeStyle = palette.line;
     ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(feedX, feedY);
+    ctx.lineTo(feedX, feedY + feedH);
+    ctx.moveTo(feedX, feedY + 24);
+    ctx.lineTo(feedX + feedW, feedY + 24);
     ctx.stroke();
 
     ctx.save();
     ctx.beginPath();
-    ctx.rect(feedX + 8, feedY + 8, feedW - 16, feedH - 16);
+    ctx.rect(feedX + 2, feedY, feedW - 2, feedH);
     ctx.clip();
     ctx.font = `600 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`;
     ctx.fillStyle = palette.accent;
-    ctx.fillText('LIVE TUI STREAM', feedX + 12, feedY + 22);
+    ctx.fillText('LIVE TUI STREAM', feedX + 12, feedY + 15);
 
     state.feed.forEach((evt, idx) => {
-      const ey = feedY + 44 + idx * 36;
-      if (ey > feedY + feedH - 12) return;
+      const ey = feedY + 42 + idx * 36;
+      if (ey > feedY + feedH - 10) return;
       ctx.font = `600 ${compact ? 9 : 10}px "IBM Plex Mono", monospace`;
       ctx.fillStyle = evt.kind === 'tcp' ? palette.live : palette.accent;
       ctx.fillText(`${evt.kind.toUpperCase()} [${evt.pid}]`, feedX + 12, ey);
