@@ -1,7 +1,7 @@
 /**
- * Bookend Interactive 3D Architectural Horizon Field for the Closing Contact section.
- * Echoes the Hero's 3D topographic lattice as a subtle closing silhouette.
- * Pauses offscreen and renders a single static architectural frame under reduced motion.
+ * Bookend Interactive 3D Directional-Lit Faceted Architectural Horizon for Contact.
+ * Directly mirrors the Hero's triangular faceted 3D polygon terrain across Dark & Light modes.
+ * Pauses offscreen and renders a single crisp static architectural frame under reduced motion.
  */
 
 export function initContactHorizon() {
@@ -15,17 +15,10 @@ export function initContactHorizon() {
   let h = 0;
   let visible = false;
   let rafId = 0;
-  let t = 0.2;
-  const pointer = { x: 0.78, tx: 0.78 };
+  let t = 0.4;
+  const pointer = { x: 0.74, tx: 0.74 };
 
-  function readColors() {
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    return isLight
-      ? { line: 'rgba(15, 23, 42, 0.09)', accent: 'rgba(29, 78, 216, 0.28)', dot: 'rgba(29, 78, 216, 0.42)' }
-      : { line: 'rgba(148, 163, 184, 0.09)', accent: 'rgba(91, 155, 255, 0.34)', dot: 'rgba(91, 155, 255, 0.55)' };
-  }
-
-  let colors = readColors();
+  let isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -39,43 +32,92 @@ export function initContactHorizon() {
     draw();
   }
 
+  function drawFacet(a, b, c, fade) {
+    const ux = b.x - a.x;
+    const uy = b.y - a.y;
+    const uz = b.elev - a.elev;
+    const vx = c.x - a.x;
+    const vy = c.y - a.y;
+    const vz = c.elev - a.elev;
+
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    if (nz < 0) {
+      nx = -nx;
+      ny = -ny;
+      nz = -nz;
+    }
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len;
+    ny /= len;
+    nz /= len;
+
+    // Directional key light from upper-right
+    const dot = Math.max(0, Math.min(1, nx * 0.62 - ny * 0.48 + nz * 0.62));
+    const sideMask = 0.22 + Math.min(1, Math.max(0, (a.xn - 0.14) * 1.16)) * 0.78;
+    const spec = Math.pow(dot, 3.4);
+
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.closePath();
+
+    if (isLight) {
+      const alpha = (0.03 + dot * 0.085 + spec * 0.095) * fade * sideMask;
+      ctx.fillStyle = `rgba(37, 99, 235, ${alpha.toFixed(3)})`;
+      ctx.strokeStyle = `rgba(15, 23, 42, ${((0.065 + spec * 0.11) * fade * sideMask).toFixed(3)})`;
+    } else {
+      const alpha = (0.06 + dot * 0.18 + spec * 0.24) * fade * sideMask;
+      const r = Math.round(32 + dot * 78 + spec * 130);
+      const g = Math.round(58 + dot * 102 + spec * 115);
+      const bl = Math.round(124 + dot * 124);
+      ctx.fillStyle = `rgba(${Math.min(242, r)}, ${Math.min(248, g)}, ${Math.min(255, bl)}, ${alpha.toFixed(3)})`;
+      ctx.strokeStyle = `rgba(190, 218, 255, ${((0.09 + spec * 0.34) * fade * sideMask).toFixed(3)})`;
+    }
+    ctx.lineWidth = 0.9;
+    ctx.fill();
+    ctx.stroke();
+  }
+
   function draw() {
     if (!w || !h) return;
     ctx.clearRect(0, 0, w, h);
 
-    const rows = 9;
-    const cols = w < 640 ? 14 : 24;
+    const rows = 14;
+    const cols = w < 640 ? 12 : 22;
+    const pts = [];
 
     for (let r = 0; r < rows; r++) {
+      const rowPts = [];
       const zn = r / (rows - 1);
-      const baseY = h * (0.46 + zn * 0.52);
-      ctx.beginPath();
+      // Overshoot past 1.32*h on the lowest rows so upward waves and pointer pull
+      // never detach from the bottom border or reveal a blank strip above the footer.
+      const baseY = h * (0.24 + zn * 1.12);
       for (let c = 0; c < cols; c++) {
         const xn = c / (cols - 1);
-        const x = xn * w;
+        const x = xn * w * 1.06 - w * 0.03;
         const dist = Math.abs(xn - pointer.x);
-        const pull = Math.exp(-dist * dist * 14) * 26 * zn;
-        const y = baseY + Math.sin(xn * 5.2 + t + zn * 2.2) * (10 + zn * 8) - pull;
-        if (c === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        const bottomClamp = zn > 0.78 ? Math.max(0.25, 1 - (zn - 0.78) * 3.2) : 1;
+        const pull = Math.exp(-dist * dist * 8.5) * 56 * (0.35 + zn * 0.65) * bottomClamp;
+        const wave = (Math.sin(xn * 5.6 + t + zn * 2.8) * (17 + zn * 16) + Math.cos(zn * 4.4 - t * 0.7) * 11) * bottomClamp;
+        const elev = pull - wave;
+        const y = baseY - elev;
+        rowPts.push({ x, y, xn, zn, elev: elev * 2.6 });
       }
-      ctx.strokeStyle = r === rows - 2 ? colors.accent : colors.line;
-      ctx.lineWidth = r === rows - 2 ? 1.3 : 1;
-      ctx.stroke();
+      pts.push(rowPts);
+    }
 
-      // Sparse precision nodes on foreground ridge
-      if (r >= rows - 3) {
-        for (let c = 0; c < cols; c += 3) {
-          const xn = c / (cols - 1);
-          const x = xn * w;
-          const dist = Math.abs(xn - pointer.x);
-          const pull = Math.exp(-dist * dist * 14) * 26 * zn;
-          const y = baseY + Math.sin(xn * 5.2 + t + zn * 2.2) * (10 + zn * 8) - pull;
-          ctx.beginPath();
-          ctx.arc(x, y, 1.6, 0, Math.PI * 2);
-          ctx.fillStyle = colors.dot;
-          ctx.fill();
-        }
+    for (let r = 0; r < rows - 1; r++) {
+      const fade = 0.14 + (r / (rows - 1)) * 0.86;
+      for (let c = 0; c < cols - 1; c++) {
+        const a = pts[r][c];
+        const b = pts[r][c + 1];
+        const d = pts[r + 1][c + 1];
+        const e = pts[r + 1][c];
+        drawFacet(a, b, d, fade);
+        drawFacet(a, d, e, fade);
       }
     }
   }
@@ -121,7 +163,7 @@ export function initContactHorizon() {
 
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('themechange', () => {
-    colors = readColors();
+    isLight = document.documentElement.getAttribute('data-theme') === 'light';
     draw();
   });
 
