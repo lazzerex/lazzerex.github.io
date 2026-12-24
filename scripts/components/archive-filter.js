@@ -186,7 +186,14 @@ export function initArchiveFilter(projects) {
     listEl.innerHTML = filtered
       .map(
         (p, idx) => `
-        <article class="archive-row archive-row--enter" style="--row-i: ${Math.min(idx, 10)}">
+        <article
+          class="archive-row archive-row--enter"
+          style="--row-i: ${Math.min(idx, 10)}"
+          data-archive-title="${escapeHtml(p.title)}"
+          data-archive-cat="${escapeHtml(p.category)}"
+          data-archive-year="${escapeHtml(p.year)}"
+          data-archive-stack="${escapeHtml(p.stack.join(' / '))}"
+        >
           <div>
             <div class="archive-row__title">
               <span class="archive-row__idx mono">${String(idx + 1).padStart(2, '0')}</span>
@@ -214,6 +221,89 @@ export function initArchiveFilter(projects) {
       `
       )
       .join('');
+
+    bindArchiveHoverPreview();
+  };
+
+  // Awwwards floating velocity-tilted hover poster preview for Section 04 Archive
+  const previewEl = document.getElementById('archive-hover-preview');
+  const previewImg = document.getElementById('archive-preview-img');
+  const previewCat = document.getElementById('archive-preview-cat');
+  const previewTitle = document.getElementById('archive-preview-title');
+  const previewYear = document.getElementById('archive-preview-year');
+  const archiveBgWord = document.getElementById('archive-bg-word');
+  const finePointer =
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const previewArtByCat = {
+    'Full-Stack & SaaS': ['assets/art/wordrush-artwork.webp', 'assets/art/yoga-nls-artwork.webp', 'assets/art/ridgeline-artwork.webp', 'assets/art/waypoint-artwork.webp'],
+    'Systems & CLI': ['assets/art/shizu-artwork.webp', 'assets/art/aegis-artwork.webp', 'assets/art/tracelet-artwork.webp', 'assets/art/rustrial-artwork.webp'],
+    'Libraries & Tools': ['assets/art/forge-artwork.webp', 'assets/art/hxsemver-artwork.webp', 'assets/art/parcel-artwork.webp', 'assets/art/pebble-db-artwork.webp']
+  };
+
+  let px = 0;
+  let py = 0;
+  let tx = 0;
+  let ty = 0;
+  let lastPx = 0;
+  let previewVisible = false;
+  let previewRaf = 0;
+
+  const animatePreview = () => {
+    if (!previewVisible || !previewEl) {
+      previewRaf = 0;
+      return;
+    }
+    px += (tx - px) * 0.16;
+    py += (ty - py) * 0.16;
+    const vx = px - lastPx;
+    lastPx = px;
+    const rot = Math.max(-7, Math.min(7, vx * 0.32));
+    previewEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+    previewRaf = requestAnimationFrame(animatePreview);
+  };
+
+  const bindArchiveHoverPreview = () => {
+    if (!finePointer || !previewEl) return;
+    const rows = Array.from(listEl.querySelectorAll('.archive-row'));
+    rows.forEach((row, idx) => {
+      row.addEventListener('pointerenter', (e) => {
+        const title = row.getAttribute('data-archive-title') || '';
+        const cat = row.getAttribute('data-archive-cat') || '';
+        const year = row.getAttribute('data-archive-year') || '';
+        const pool = previewArtByCat[cat] || previewArtByCat['Full-Stack & SaaS'];
+        const art = pool[idx % pool.length];
+
+        if (previewImg && previewImg.getAttribute('src') !== art) previewImg.setAttribute('src', art);
+        if (previewCat) previewCat.textContent = cat.toUpperCase();
+        if (previewTitle) previewTitle.textContent = title;
+        if (previewYear) previewYear.textContent = year;
+        if (archiveBgWord) archiveBgWord.textContent = title.toUpperCase();
+
+        tx = Math.min(window.innerWidth - 310, Math.max(20, e.clientX + 26));
+        ty = Math.min(window.innerHeight - 230, Math.max(84, e.clientY - 110));
+        if (!previewVisible) {
+          px = tx;
+          py = ty;
+          lastPx = tx;
+        }
+        previewVisible = true;
+        previewEl.classList.add('is-visible');
+        if (!previewRaf) previewRaf = requestAnimationFrame(animatePreview);
+      });
+
+      row.addEventListener('pointermove', (e) => {
+        tx = Math.min(window.innerWidth - 310, Math.max(20, e.clientX + 26));
+        ty = Math.min(window.innerHeight - 230, Math.max(84, e.clientY - 110));
+      });
+    });
+
+    listEl.onpointerleave = () => {
+      previewVisible = false;
+      previewEl.classList.remove('is-visible');
+      if (archiveBgWord) archiveBgWord.textContent = 'ARCHIVE';
+    };
   };
 
   tabButtons.forEach((btn) => {
