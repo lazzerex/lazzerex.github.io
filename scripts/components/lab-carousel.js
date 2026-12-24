@@ -12,6 +12,8 @@ import { renderMediaSlot } from '../data/media.js';
 export function initLabCarousel(projects, onOpenDrawer) {
   const viewport = document.getElementById('lab-viewport');
   const rail = document.getElementById('lab-track');
+  const bgStageEl = document.getElementById('lab-bg-stage');
+  const ghostTitleEl = document.getElementById('lab-ghost-title');
   const prevBtn = document.getElementById('lab-prev');
   const nextBtn = document.getElementById('lab-next');
   const glideBtn = document.getElementById('lab-glide-toggle');
@@ -22,26 +24,32 @@ export function initLabCarousel(projects, onOpenDrawer) {
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const renderCard = (proj, idx, isClone = false) => `
+  const renderCard = (proj, idx, isClone = false) => {
+    const specLine = proj.stack.join(' / ');
+    const leadHighlight = (proj.highlights && (proj.highlights[1] || proj.highlights[0])) || proj.summary;
+
+    return `
     <article
       class="lab-card ${!isClone && idx === 0 ? 'is-current' : ''}"
       data-lab-slug="${proj.slug}"
       data-lab-idx="${idx}"
       ${isClone ? 'data-lab-clone="true" aria-hidden="true"' : ''}
     >
-      <span class="card-reticle card-reticle--tl" aria-hidden="true"></span>
-      <span class="card-reticle card-reticle--tr" aria-hidden="true"></span>
-      <span class="card-reticle card-reticle--bl" aria-hidden="true"></span>
-      <span class="card-reticle card-reticle--br" aria-hidden="true"></span>
-      <div>
-        <div class="lab-card__media">
-          ${renderMediaSlot(proj.slug, `${proj.index} / ${proj.title.toUpperCase()}`, {
-            variant: 'lab',
-            drawerSlug: proj.slug,
-            triggerAriaLabel: `Inspect architecture notes for ${proj.title}`
-          })}
+      <div class="lab-card__media">
+        <span class="lab-card__scan" aria-hidden="true"></span>
+        <span class="lab-card__badge mono" aria-hidden="true">${proj.index}</span>
+        ${renderMediaSlot(proj.slug, `${proj.index} / ${proj.title.toUpperCase()}`, {
+          variant: 'lab',
+          drawerSlug: proj.slug,
+          triggerAriaLabel: `Inspect architecture notes for ${proj.title}`
+        })}
+        <div class="lab-card__reveal-note" aria-hidden="true">
+          <span class="mono">${leadHighlight}</span>
         </div>
-        <div class="lab-card__meta" style="margin-top: 1rem;">
+      </div>
+
+      <div class="lab-card__body">
+        <div class="lab-card__meta">
           <span>${proj.index} / ${proj.category}</span>
           ${
             proj.liveUrl
@@ -49,25 +57,42 @@ export function initLabCarousel(projects, onOpenDrawer) {
               : `<span>Open Source</span>`
           }
         </div>
-        <h3 style="margin-top: 0.35rem;">${proj.title}</h3>
+        <h3 class="lab-card__title">${proj.title}</h3>
         <p class="lab-card__summary">${proj.summary}</p>
+        <p class="lab-card__spec mono" aria-label="${proj.title} technologies">${specLine}</p>
       </div>
-      <div>
-        <ul class="stack-list" aria-label="${proj.title} technologies" style="margin-bottom: 1rem;">
-          ${proj.stack.map((t) => `<li class="stack-tag">${t}</li>`).join('')}
-        </ul>
-        <div class="lab-card__actions">
-          <button type="button" class="lab-btn lab-btn--accent" data-drawer-open="${proj.slug}" ${isClone ? 'tabindex="-1"' : ''}>Architecture Notes</button>
-          <a class="lab-btn" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer" ${isClone ? 'tabindex="-1"' : ''}>GitHub</a>
-          ${
-            proj.liveUrl
-              ? `<a class="lab-btn" href="${proj.liveUrl}" target="_blank" rel="noopener noreferrer" ${isClone ? 'tabindex="-1"' : ''}>Live</a>`
-              : ''
-          }
-        </div>
+
+      <div class="lab-card__actions">
+        <button type="button" class="lab-action lab-action--primary" data-drawer-open="${proj.slug}" ${isClone ? 'tabindex="-1"' : ''}><span>Inspect Notes</span></button>
+        <a class="lab-action" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer" ${isClone ? 'tabindex="-1"' : ''}><span>GitHub</span></a>
+        ${
+          proj.liveUrl
+            ? `<a class="lab-action lab-action--live" href="${proj.liveUrl}" target="_blank" rel="noopener noreferrer" ${isClone ? 'tabindex="-1"' : ''}><span>Live</span></a>`
+            : ''
+        }
       </div>
     </article>
   `;
+  };
+
+  let hoveredIdx = -1;
+  const syncBackdrop = (idx) => {
+    const active = Math.max(0, Math.min(projects.length - 1, idx));
+    if (bgStageEl) {
+      const panPct = ((active / Math.max(1, projects.length - 1)) - 0.5) * 4;
+      bgStageEl.style.setProperty('--lab-bg-pan', `${panPct.toFixed(2)}%`);
+    }
+    if (ghostTitleEl && projects[active]) {
+      const nextWord = projects[active].title.toUpperCase();
+      if (ghostTitleEl.textContent !== nextWord) {
+        ghostTitleEl.classList.add('is-swapping');
+        window.setTimeout(() => {
+          ghostTitleEl.textContent = nextWord;
+          ghostTitleEl.classList.remove('is-swapping');
+        }, 120);
+      }
+    }
+  };
 
   // Render 7 primary cards + 7 seamless clones
   rail.innerHTML =
@@ -173,6 +198,10 @@ export function initLabCarousel(projects, onOpenDrawer) {
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
+
+    if (hoveredIdx === -1) {
+      syncBackdrop(zeroIdx);
+    }
   };
 
   const renderFrame = (deltaPx) => {
@@ -310,11 +339,27 @@ export function initLabCarousel(projects, onOpenDrawer) {
     }
   });
 
-  // Hover & focus auto-pause
+  // Hover & focus auto-pause + instant ambient backdrop morph to hovered specimen
   viewport.addEventListener('pointerenter', () => { isHovering = true; });
-  viewport.addEventListener('pointerleave', () => { isHovering = false; });
+  viewport.addEventListener('pointerleave', () => {
+    isHovering = false;
+    hoveredIdx = -1;
+    if (lastIdx >= 0) syncBackdrop(lastIdx);
+  });
   viewport.addEventListener('focusin', () => { isFocused = true; });
   viewport.addEventListener('focusout', () => { isFocused = false; });
+
+  allCards.forEach((card) => {
+    const cIdx = Number(card.getAttribute('data-lab-idx'));
+    card.addEventListener('pointerenter', () => {
+      hoveredIdx = cIdx;
+      syncBackdrop(cIdx);
+    });
+    card.addEventListener('focusin', () => {
+      hoveredIdx = cIdx;
+      syncBackdrop(cIdx);
+    });
+  });
 
   // Smooth infinite bi-directional pointer drag with momentum flick
   let dragStartX = 0;
