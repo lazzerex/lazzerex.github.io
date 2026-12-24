@@ -66,15 +66,17 @@ function renderFlagship(projects, onOpenDrawer) {
     .map((proj, idx) => {
       const topo = PROJECT_TOPOLOGIES[proj.slug] || [];
       const flowLine = topo.map((n) => n.label).join(' -> ');
+      const specLine = proj.stack.join(' / ');
 
       return `
-      <article class="flagship-card ${proj.spanClass}" data-reveal data-reveal-delay="${idx % 3}" data-tilt>
-        <span class="card-reticle card-reticle--tl" aria-hidden="true"></span>
-        <span class="card-reticle card-reticle--tr" aria-hidden="true"></span>
-        <span class="card-reticle card-reticle--bl" aria-hidden="true"></span>
-        <span class="card-reticle card-reticle--br" aria-hidden="true"></span>
+      <article class="flagship-card ${proj.spanClass}" data-reveal data-reveal-delay="${idx % 3}" data-monolith>
+        <span class="monolith-edge monolith-edge--t" aria-hidden="true"></span>
+        <span class="monolith-edge monolith-edge--r" aria-hidden="true"></span>
+        <span class="monolith-edge monolith-edge--b" aria-hidden="true"></span>
+        <span class="monolith-edge monolith-edge--l" aria-hidden="true"></span>
         <div class="flagship-card__inner">
           <div class="flagship-card__media" data-curtain>
+            <span class="flagship-card__stamp mono" aria-hidden="true">${proj.index}</span>
             ${renderMediaSlot(proj.slug, `${proj.index} / ${proj.title.toUpperCase()}`, {
               variant: 'flagship',
               drawerSlug: proj.slug,
@@ -87,7 +89,7 @@ function renderFlagship(projects, onOpenDrawer) {
             }
           </div>
           <div class="flagship-card__body">
-            <div>
+            <div class="flagship-card__top">
               <div class="flagship-card__meta">
                 <span>${proj.index} / ${proj.category} · ${proj.year}</span>
                 ${
@@ -96,24 +98,27 @@ function renderFlagship(projects, onOpenDrawer) {
                     : `<span>Open Source</span>`
                 }
               </div>
-              <h3 class="flagship-card__title">${proj.title}</h3>
+              <div class="flagship-card__head">
+                <h3 class="flagship-card__title">${proj.title}</h3>
+                <span class="flagship-card__num" aria-hidden="true">${proj.index}</span>
+              </div>
               <p class="flagship-card__summary">${proj.summary}</p>
             </div>
-            <div>
-              <ul class="stack-list" aria-label="${proj.title} technologies" style="margin-bottom: 1rem;">
-                ${proj.stack.map((t) => `<li class="stack-tag">${t}</li>`).join('')}
-              </ul>
+            <div class="flagship-card__foot">
+              <p class="flagship-card__spec mono" aria-label="${proj.title} technologies">${specLine}</p>
               <div class="card-actions">
-                <button type="button" class="btn btn--primary btn--sm" data-drawer-open="${proj.slug}" data-magnetic>Architecture Notes</button>
+                <button type="button" class="action-wipe action-wipe--primary" data-drawer-open="${proj.slug}">
+                  <span class="action-wipe__label">Architecture Notes</span>
+                </button>
                 ${
                   proj.liveUrl
-                    ? `<a class="btn btn--secondary btn--sm" href="${proj.liveUrl}" target="_blank" rel="noopener noreferrer">Visit Live</a>`
+                    ? `<a class="inline-link" href="${proj.liveUrl}" target="_blank" rel="noopener noreferrer">Visit Live</a>`
                     : ''
                 }
-                <a class="btn btn--ghost btn--sm" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a class="inline-link" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>
                 ${
                   proj.secondaryRepoUrl
-                    ? `<a class="btn btn--ghost btn--sm" href="${proj.secondaryRepoUrl}" target="_blank" rel="noopener noreferrer">${proj.secondaryRepoLabel}</a>`
+                    ? `<a class="inline-link" href="${proj.secondaryRepoUrl}" target="_blank" rel="noopener noreferrer">${proj.secondaryRepoLabel}</a>`
                     : ''
                 }
               </div>
@@ -137,98 +142,62 @@ function renderPortraitSlot() {
   if (!container) return;
   container.setAttribute('data-tilt', '');
   const entry = MEDIA_MANIFEST.portrait;
-  if (entry && entry.src) {
-    container.innerHTML = `<img class="media-slot__asset" src="${entry.src}" alt="${entry.alt}" width="400" height="500" loading="lazy">`;
-    return;
-  }
-  container.innerHTML = `
-    <div class="portrait-editorial">
-      <div class="portrait-editorial__top">
-        <span>H. S. NAM BÌNH</span>
-        <span id="portrait-coords">X:050 Y:050</span>
-      </div>
-      <div class="portrait-editorial__plate">
-        <span class="portrait-crosshair portrait-crosshair--x" aria-hidden="true"></span>
-        <span class="portrait-crosshair portrait-crosshair--y" aria-hidden="true"></span>
-        <span class="portrait-editorial__scan" aria-hidden="true"></span>
-        <span class="portrait-editorial__corner portrait-editorial__corner--tl" aria-hidden="true"></span>
-        <span class="portrait-editorial__corner portrait-editorial__corner--tr" aria-hidden="true"></span>
-        <span class="portrait-editorial__corner portrait-editorial__corner--bl" aria-hidden="true"></span>
-        <span class="portrait-editorial__corner portrait-editorial__corner--br" aria-hidden="true"></span>
-        <img
-          src="images/my-avatar.jfif"
-          alt="Sakura blossom emblem for H. S. Nam Bình (Lazzerex)"
-          class="portrait-editorial__emblem"
-          width="144"
-          height="144"
-          loading="lazy"
-        >
-        <p class="portrait-editorial__monogram" aria-hidden="true">LX / 05 · ACTIVE</p>
-      </div>
-      <div class="portrait-editorial__caption">
-        <span>@LAZZEREX</span>
-        <span id="portrait-scroll-pct">SCR 00%</span>
-      </div>
-    </div>
-  `;
+  const imgSrc = (entry && entry.src) || 'images/my-avatar.jfif';
+  const imgAlt = (entry && entry.alt) || 'Sakura blossom photography for H. S. Nam Bình (Lazzerex)';
 
-  if (
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    const coordsEl = document.getElementById('portrait-coords');
-    const plate = container.querySelector('.portrait-editorial__plate');
-    if (plate) {
-      plate.addEventListener('pointermove', (e) => {
-        const rect = plate.getBoundingClientRect();
-        const px = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
-        const py = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
-        plate.style.setProperty('--cx', `${px.toFixed(1)}%`);
-        plate.style.setProperty('--cy', `${py.toFixed(1)}%`);
-        plate.classList.add('is-tracking');
-        if (coordsEl) {
-          coordsEl.textContent = `X:${String(Math.round(px)).padStart(3, '0')} Y:${String(Math.round(py)).padStart(3, '0')}`;
-        }
-      });
-      plate.addEventListener('pointerleave', () => {
-        plate.classList.remove('is-tracking');
-        if (coordsEl) coordsEl.textContent = 'X:050 Y:050';
-      });
-    }
-  }
+  container.innerHTML = `
+    <figure class="portrait-photo">
+      <div class="portrait-photo__stage">
+        <img
+          src="${imgSrc}"
+          alt="${imgAlt}"
+          class="portrait-photo__img"
+          width="460"
+          height="460"
+          loading="lazy"
+          data-parallax="0.06"
+          data-parallax-scale
+        >
+      </div>
+      <figcaption class="portrait-photo__caption">
+        <span class="portrait-photo__name">H. S. Nam Bình</span>
+        <span class="mono portrait-photo__loc">Ho Chi Minh City</span>
+      </figcaption>
+    </figure>
+  `;
 }
 
 function renderCapabilities(domains, onFilterArchive) {
   const container = document.getElementById('capability-grid');
   if (!container) return;
-  container.innerHTML = domains
-    .map(
-      (d, idx) => `
+  container.innerHTML =
+    `<span class="capability-matrix__cross" aria-hidden="true"></span>` +
+    domains
+      .map(
+        (d, idx) => `
       <article
         class="capability-card"
         data-cap-idx="${idx}"
         data-reveal
         data-reveal-delay="${idx % 2}"
-        data-spotlight
-        data-tilt
       >
         <span class="capability-card__watermark" aria-hidden="true">${d.index}</span>
         <div class="capability-card__head">
-          <h3>${d.title}</h3>
           <span class="capability-card__idx">${d.index}</span>
+          <h3>${d.title}</h3>
         </div>
-        <ul class="stack-list stack-list--interactive" aria-label="${d.title} tools (select to filter archive)">
+        <ul class="cap-tech-list" aria-label="${d.title} tools (select to filter archive)">
           ${d.tools
             .map(
               (t, cIdx) => `
               <li style="--chip-i: ${cIdx}" data-chip-pos="${cIdx}">
                 <button
                   type="button"
-                  class="stack-tag stack-tag--btn"
+                  class="cap-tech-btn"
                   data-filter-tech="${t}"
                   aria-label="Filter archive by ${t}"
                 >
-                  ${t}
+                  <span>${t}</span>
                 </button>
               </li>
             `
@@ -238,8 +207,8 @@ function renderCapabilities(domains, onFilterArchive) {
         <p class="capability-card__proof">${d.proof}</p>
       </article>
     `
-    )
-    .join('');
+      )
+      .join('');
 
   container.querySelectorAll('[data-filter-tech]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -259,7 +228,7 @@ function renderCapabilities(domains, onFilterArchive) {
     });
   };
 
-  // Interactive neighboring chip wave & pointer border trace on fine pointers
+  // Interactive neighboring chip wave & matrix quadrant focus on fine pointers
   const finePointer =
     window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -269,13 +238,7 @@ function renderCapabilities(domains, onFilterArchive) {
     card.addEventListener('focusin', () => highlightSpan(idx));
 
     if (finePointer) {
-      card.addEventListener('pointermove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
-        card.style.setProperty('--my', `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
-      });
-
-      const items = Array.from(card.querySelectorAll('.stack-list li'));
+      const items = Array.from(card.querySelectorAll('.cap-tech-list li'));
       items.forEach((li, pos) => {
         li.addEventListener('pointerenter', () => {
           items.forEach((other, oIdx) => {
