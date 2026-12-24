@@ -48,40 +48,91 @@ export function initSandboxTabs() {
 
   const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
   const indicator = document.getElementById('sandbox-tab-indicator');
+  const beam = document.getElementById('sandbox-console-beam');
   const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
   const leadEl = document.getElementById('sandbox-dynamic-lead');
   const repoLink = document.getElementById('sandbox-repo-link');
+  const repoLabel = document.getElementById('sandbox-repo-label');
+  const specPlane = document.getElementById('sandbox-spec-plane');
+  const specStack = document.getElementById('sandbox-spec-stack');
+  const specFocus = document.getElementById('sandbox-spec-focus');
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const metaByTab = {
     'tab-aegis': {
       lead: 'A live client-side simulation modeled on Aegis. Switch routing policies, fire traffic bursts, or trip any upstream node circuit breaker to watch L4 forwarding reroute in real time.',
       repoText: 'Inspect Aegis Repo',
-      repoHref: 'https://github.com/lazzerex/aegis'
+      repoHref: 'https://github.com/lazzerex/aegis',
+      word: 'AEGIS L4',
+      plane: 'L4 TCP Data Plane',
+      stack: 'Go 1.25 · Rust Tokio',
+      focus: 'Circuit Breaker + Failover'
     },
     'tab-pebbledb': {
-      lead: 'A live client-side simulation modeled on PebbleDB. Append keys through the WAL into the sorted MemTable, flush into leveled SSTables, trigger compaction, and watch Bloom filters skip unnecessary disk reads.',
+      lead: 'A live client-side simulation modeled on PebbleDB. Append keys through the WAL into the sorted MemTable, flush into leveled SSTables, trigger compaction, and watch Bloom filters skip disk reads.',
       repoText: 'Inspect PebbleDB Repo',
-      repoHref: 'https://github.com/lazzerex/pebble-db'
+      repoHref: 'https://github.com/lazzerex/pebble-db',
+      word: 'PEBBLEDB',
+      plane: 'Embedded LSM Storage',
+      stack: 'Zero-Dep Go · Bloom',
+      focus: 'WAL + Compaction + Probes'
     },
     'tab-tracelet': {
-      lead: 'A live client-side simulation modeled on Tracelet. Toggle Linux kernel eBPF tracepoints (exec, openat, TCP connect) and watch zero-copy events stream through the BPF ring buffer into Rust userspace.',
+      lead: 'A live client-side simulation modeled on Tracelet. Toggle Linux kernel eBPF tracepoints (exec, openat, TCP connect) and watch zero-copy events stream through the BPF ring buffer into Rust.',
       repoText: 'Inspect Tracelet Repo',
-      repoHref: 'https://github.com/lazzerex/tracelet'
+      repoHref: 'https://github.com/lazzerex/tracelet',
+      word: 'TRACELET',
+      plane: 'Linux Kernel Observability',
+      stack: 'C eBPF · Rust libbpf-rs',
+      focus: 'Zero-Copy BPF RingBuf'
     }
   };
 
+  const bgStage = document.getElementById('sandbox-bg-stage');
+  const bgWord = document.getElementById('sandbox-bg-word');
+
   let activeTab = tabs[0];
+
+  // Pointer-tracked oscilloscope hairline axes across all 3 simulation viewports
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !prefersReduced) {
+    document.querySelectorAll('[data-sandbox-viewport]').forEach((vp) => {
+      vp.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = vp.getBoundingClientRect();
+          vp.style.setProperty('--axis-x', `${(e.clientX - rect.left).toFixed(1)}px`);
+          vp.style.setProperty('--axis-y', `${(e.clientY - rect.top).toFixed(1)}px`);
+          vp.classList.add('is-tracking');
+        },
+        { passive: true }
+      );
+      vp.addEventListener(
+        'pointerleave',
+        () => {
+          vp.classList.remove('is-tracking');
+        },
+        { passive: true }
+      );
+    });
+  }
 
   const syncIndicator = (tab) => {
     if (!indicator || !tab) return;
     indicator.style.width = `${tab.offsetWidth}px`;
-    indicator.style.height = `${tab.offsetHeight}px`;
-    indicator.style.transform = `translate3d(${tab.offsetLeft}px, ${tab.offsetTop}px, 0)`;
+    indicator.style.transform = `translate3d(${tab.offsetLeft}px, 0, 0)`;
     indicator.style.opacity = '1';
   };
 
+  const triggerBeam = () => {
+    if (!beam || prefersReduced) return;
+    beam.classList.remove('is-sweeping');
+    void beam.offsetWidth;
+    beam.classList.add('is-sweeping');
+  };
+
   const activate = (tabId, focusTab = false) => {
+    const changed = activeTab && activeTab.id !== tabId;
+
     tabs.forEach((tab, idx) => {
       const selected = tab.id === tabId;
       tab.setAttribute('aria-selected', String(selected));
@@ -90,8 +141,10 @@ export function initSandboxTabs() {
 
       const panel = panels[idx];
       if (panel) {
-        panel.hidden = !selected;
-        if (selected && !prefersReduced) {
+        panel.classList.toggle('is-active', selected);
+        panel.setAttribute('aria-hidden', String(!selected));
+        panel.inert = !selected;
+        if (selected && changed && !prefersReduced) {
           panel.classList.remove('is-entering');
           void panel.offsetWidth;
           panel.classList.add('is-entering');
@@ -101,19 +154,22 @@ export function initSandboxTabs() {
     });
 
     syncIndicator(activeTab);
+    if (changed) triggerBeam();
 
     const info = metaByTab[tabId];
     if (info) {
       if (leadEl) leadEl.textContent = info.lead;
-      if (repoLink) {
-        repoLink.textContent = info.repoText;
-        repoLink.href = info.repoHref;
-      }
+      if (repoLink) repoLink.href = info.repoHref;
+      if (repoLabel) repoLabel.textContent = info.repoText;
+      if (specPlane) specPlane.textContent = info.plane;
+      if (specStack) specStack.textContent = info.stack;
+      if (specFocus) specFocus.textContent = info.focus;
+      if (bgWord && info.word) bgWord.textContent = info.word;
     }
 
-    requestAnimationFrame(() => {
-      window.dispatchEvent(new Event('resize'));
-    });
+    if (bgStage) {
+      bgStage.setAttribute('data-active-tab', tabId);
+    }
   };
 
   tabs.forEach((tab, idx) => {
@@ -386,131 +442,154 @@ export function initLsmSandbox() {
     ctx.globalAlpha = 1;
 
     const compact = w < 540;
-    const pad = compact ? 14 : 24;
-    const colGap = compact ? 12 : 20;
-    const walW = Math.round((w - pad * 2 - colGap * 2) * 0.25);
-    const memW = Math.round((w - pad * 2 - colGap * 2) * 0.30);
-    const sstW = w - pad * 2 - colGap * 2 - walW - memW;
+    const pad = compact ? 14 : 22;
+    const col1W = Math.round((w - pad * 2) * 0.27);
+    const col2W = Math.round((w - pad * 2) * 0.31);
+    const col3W = w - pad * 2 - col1W - col2W;
 
-    const topY = 24;
-    const boxH = h - 62;
+    const topY = 16;
+    const boxH = h - 48;
     const walX = pad;
-    const memX = walX + walW + colGap;
-    const sstX = memX + memW + colGap;
-    const wireY = topY + boxH * 0.36;
+    const memX = walX + col1W;
+    const sstX = memX + col2W;
+    const wireY = topY + 34;
 
     const active = state.highlight && performance.now() < state.highlight.until ? state.highlight : null;
 
-    // Connectors
+    // Flush architectural vertical column divider hairlines (zero nested rounded boxes)
     ctx.save();
     ctx.strokeStyle = palette.line;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(walX + walW, wireY);
-    ctx.lineTo(memX, wireY);
-    ctx.moveTo(memX + memW, wireY);
-    ctx.lineTo(sstX, wireY);
+    // Header horizontal rule across entire schematic
+    ctx.moveTo(pad, topY + 36);
+    ctx.lineTo(w - pad, topY + 36);
+    // Vertical column divider hairlines
+    ctx.moveTo(memX, topY);
+    ctx.lineTo(memX, topY + boxH);
+    ctx.moveTo(sstX, topY);
+    ctx.lineTo(sstX, topY + boxH);
     ctx.stroke();
 
-    // Animated write / flush particle beams along connectors
+    // Active zone top Cobalt accent bar
+    const activeColX = active?.zone === 'mem' ? memX : (active?.zone === 'l0' || active?.zone === 'l1') ? sstX : -1;
+    const activeColW = active?.zone === 'mem' ? col2W : (active?.zone === 'l0' || active?.zone === 'l1') ? col3W : 0;
+    if (activeColX >= 0) {
+      ctx.fillStyle = palette.accent;
+      ctx.fillRect(activeColX + 1, topY, activeColW - 2, 2);
+    }
+
+    // Animated write / flush particle beams along header rail
     state.beams.forEach((b) => {
-      const x0 = b.fromCol === 0 ? walX + walW : memX + memW;
-      const x1 = b.toCol === 1 ? memX : sstX;
+      const x0 = b.fromCol === 0 ? walX + col1W - 28 : memX + col2W - 28;
+      const x1 = b.toCol === 1 ? memX + 28 : sstX + 28;
       const px = x0 + (x1 - x0) * b.t;
       ctx.strokeStyle = b.color;
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(Math.max(x0, px - 14), wireY);
+      ctx.moveTo(Math.max(x0, px - 22), wireY);
       ctx.lineTo(px, wireY);
       ctx.stroke();
       ctx.fillStyle = b.color;
       ctx.beginPath();
-      ctx.arc(px, wireY, 3.6, 0, Math.PI * 2);
+      ctx.arc(px, wireY, 3.2, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.restore();
 
-    // 1. WAL Column
-    drawPanel(walX, topY, walW, boxH, compact ? 'WAL' : 'WAL LOG', compact ? 'APPEND' : 'APPEND-ONLY', active?.zone === 'mem');
-    const visibleWal = state.wal.slice(-7);
+    // Column Headers
+    drawColumnHead(walX, topY, compact ? '01 WAL' : '01 // WAL LOG', 'APPEND-ONLY', active?.zone === 'mem');
+    drawColumnHead(memX + 12, topY, compact ? '02 MEM' : '02 // MEMTABLE', `${state.mem.length}/${MEM_CAP} SORTED`, active?.zone === 'mem');
+    drawColumnHead(sstX + 12, topY, compact ? '03 SST' : '03 // SSTABLES + BLOOM', `L0:${state.l0.length} · L1:${state.l1.length}`, active?.zone === 'l0' || active?.zone === 'l1');
+
+    // 1. WAL Column Entries
+    const visibleWal = state.wal.slice(-8);
     ctx.save();
     ctx.beginPath();
-    ctx.rect(walX + 6, topY + 40, walW - 12, boxH - 46);
+    ctx.rect(walX, topY + 42, col1W - 10, boxH - 46);
     ctx.clip();
     ctx.font = `500 ${compact ? 9 : 11}px "IBM Plex Mono", monospace`;
     visibleWal.forEach((entry, idx) => {
-      const ey = topY + 56 + idx * 28;
-      if (ey > topY + boxH - 12) return;
+      const ey = topY + 60 + idx * 27;
+      if (ey > topY + boxH - 8) return;
       const label = compact ? entry.split('=')[0] : entry;
-      ctx.fillStyle = idx === visibleWal.length - 1 ? palette.accent : palette.muted;
-      ctx.fillText(`+ ${label}`, walX + 10, ey);
+      const isNewest = idx === visibleWal.length - 1;
+      ctx.fillStyle = isNewest ? palette.accent : palette.muted;
+      ctx.fillText(`+ ${label}`, walX + 2, ey);
+      if (isNewest) {
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(walX, ey + 6, col1W - 16, 1);
+      }
     });
     ctx.restore();
 
     // 2. MemTable Column
-    drawPanel(memX, topY, memW, boxH, 'MEMTABLE', `${state.mem.length}/${MEM_CAP} SORTED`, active?.zone === 'mem');
-    const barX = memX + 10;
-    const barY = topY + 46;
-    const barW = memW - 20;
+    const barX = memX + 12;
+    const barY = topY + 48;
+    const barW = col2W - 24;
     ctx.fillStyle = palette.line;
-    drawRoundedRect(barX, barY, barW, 5, 3);
-    ctx.fill();
+    ctx.fillRect(barX, barY, barW, 3);
     ctx.fillStyle = state.mem.length >= MEM_CAP - 1 ? palette.accent : palette.live;
-    drawRoundedRect(barX, barY, Math.max(4, barW * (state.mem.length / MEM_CAP)), 5, 3);
-    ctx.fill();
+    ctx.fillRect(barX, barY, Math.max(4, barW * (state.mem.length / MEM_CAP)), 3);
 
     ctx.save();
     ctx.beginPath();
-    ctx.rect(memX + 6, topY + 56, memW - 12, boxH - 62);
+    ctx.rect(memX + 8, topY + 56, col2W - 16, boxH - 60);
     ctx.clip();
     ctx.font = `500 ${compact ? 9 : 11}px "IBM Plex Mono", monospace`;
     if (state.mem.length === 0) {
       ctx.fillStyle = palette.muted;
-      ctx.fillText(compact ? '(flushed)' : '(flushed to L0)', memX + 10, topY + 80);
+      ctx.fillText(compact ? '(flushed)' : '(flushed to L0)', memX + 12, topY + 80);
     } else {
       state.mem.forEach((k, idx) => {
-        const ky = topY + 74 + idx * 32;
-        drawRoundedRect(memX + 10, ky - 15, memW - 20, 24, 5);
-        ctx.fillStyle = palette.bg;
-        ctx.fill();
+        const ky = topY + 76 + idx * 32;
+        ctx.fillStyle = palette.surface;
+        ctx.fillRect(memX + 12, ky - 15, col2W - 24, 24);
         ctx.strokeStyle = active?.zone === 'mem' ? palette.live : palette.line;
         ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.strokeRect(memX + 12, ky - 15, col2W - 24, 24);
+        ctx.fillStyle = active?.zone === 'mem' ? palette.live : palette.accent;
+        ctx.fillRect(memX + 12, ky - 15, 2, 24);
         ctx.fillStyle = palette.ink;
-        ctx.fillText(k, memX + 16, ky + 1);
+        ctx.fillText(k, memX + 20, ky + 1);
       });
     }
     ctx.restore();
 
     // 3. SSTables + Bloom Filters Column
-    drawPanel(sstX, topY, sstW, boxH, compact ? 'SSTABLES' : 'SSTABLES + BLOOM', `L0:${state.l0.length} · L1:${state.l1.length}`, active?.zone === 'l0' || active?.zone === 'l1');
     let curY = topY + 48;
 
     const renderTable = (tbl, zone, idx) => {
-      const cardH = compact ? 62 : 54;
-      if (curY + cardH > topY + boxH - 8) return;
+      const cardH = compact ? 60 : 54;
+      if (curY + cardH > topY + boxH - 6) return;
       const isHit = active && active.zone === zone && active.index === idx;
-      drawRoundedRect(sstX + 10, curY, sstW - 20, cardH, 6);
-      ctx.fillStyle = palette.bg;
-      ctx.fill();
+      const rx = sstX + 12;
+      const rw = col3W - 12;
+
+      ctx.fillStyle = palette.surface;
+      ctx.fillRect(rx, curY, rw, cardH);
       ctx.strokeStyle = isHit ? palette.live : zone === 'l0' ? palette.accent : palette.line;
-      ctx.lineWidth = isHit ? 1.8 : 1;
-      ctx.stroke();
+      ctx.lineWidth = isHit ? 1.5 : 1;
+      ctx.strokeRect(rx, curY, rw, cardH);
+
+      // Left edge level notch
+      ctx.fillStyle = isHit ? palette.live : zone === 'l0' ? palette.accent : palette.line;
+      ctx.fillRect(rx, curY, 2.5, cardH);
 
       ctx.save();
       ctx.beginPath();
-      ctx.rect(sstX + 14, curY + 2, sstW - 28, cardH - 4);
+      ctx.rect(rx + 4, curY + 2, rw - 8, cardH - 4);
       ctx.clip();
 
       ctx.font = `600 ${compact ? 10 : 11}px "IBM Plex Mono", monospace`;
       ctx.fillStyle = zone === 'l0' ? palette.accent : palette.ink;
-      ctx.fillText(tbl.id, sstX + 18, curY + 17);
+      ctx.fillText(tbl.id, rx + 10, curY + 18);
 
       const bitSize = compact ? 6 : 9;
       const bitGap = compact ? 2 : 3;
       const stripW = 8 * bitSize + 7 * bitGap;
-      const stripX = compact ? sstX + 18 : sstX + sstW - 22 - stripW;
-      const stripY = compact ? curY + 24 : curY + 10;
+      const stripX = compact ? rx + 10 : rx + rw - 10 - stripW;
+      const stripY = compact ? curY + 24 : curY + 11;
 
       tbl.bloom.forEach((bit, bIdx) => {
         const bx = stripX + bIdx * (bitSize + bitGap);
@@ -532,7 +611,7 @@ export function initLsmSandbox() {
       const preview = compact
         ? `${tbl.keys.length} keys`
         : tbl.keys.slice(0, 3).join(', ') + (tbl.keys.length > 3 ? '…' : '');
-      ctx.fillText(preview, sstX + 18, compact ? curY + 46 : curY + 35);
+      ctx.fillText(preview, rx + 10, compact ? curY + 46 : curY + 37);
       ctx.restore();
 
       curY += cardH + 10;
@@ -543,33 +622,26 @@ export function initLsmSandbox() {
 
     // Crisp horizontal Cobalt laser sweep during Flush / Compaction
     if (state.scanSweep > 0) {
-      const sy = topY + 42 + state.scanSweep * (boxH - 52);
+      const sy = topY + 40 + state.scanSweep * (boxH - 48);
       ctx.save();
       ctx.strokeStyle = palette.accent;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(sstX + 8, sy);
-      ctx.lineTo(sstX + sstW - 8, sy);
+      ctx.moveTo(sstX + 10, sy);
+      ctx.lineTo(w - pad, sy);
       ctx.stroke();
       ctx.restore();
     }
   }
 
-  function drawPanel(x, y, w, h, title, sub, highlighted) {
-    drawRoundedRect(x, y, w, h, 10);
-    ctx.fillStyle = palette.surface;
-    ctx.fill();
-    ctx.strokeStyle = highlighted ? palette.accent : palette.line;
-    ctx.lineWidth = highlighted ? 1.5 : 1;
-    ctx.stroke();
+  function drawColumnHead(x, y, title, sub, highlighted) {
+    ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+    ctx.fillStyle = highlighted ? palette.accent : palette.ink;
+    ctx.fillText(title, x, y + 14);
 
-    ctx.font = '600 11px "IBM Plex Mono", monospace';
-    ctx.fillStyle = palette.ink;
-    ctx.fillText(title, x + 12, y + 22);
-
-    ctx.font = '400 10px "IBM Plex Mono", monospace';
+    ctx.font = '400 9.5px "IBM Plex Mono", monospace';
     ctx.fillStyle = palette.muted;
-    ctx.fillText(sub, x + 12, y + 36);
+    ctx.fillText(sub, x, y + 28);
   }
 
   function resize() {
