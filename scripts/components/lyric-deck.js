@@ -20,6 +20,7 @@ export function flashCopyFeedback(btn, duration = 2000) {
 
 export function initLyricDeck(quotes) {
   const sectionEl = document.getElementById('lyrics');
+  const waveCanvas = document.getElementById('lyric-wave-canvas');
   const textEl = document.getElementById('lyric-text');
   const creditEl = document.getElementById('lyric-credit');
   const counterEl = document.getElementById('lyric-counter');
@@ -34,6 +35,7 @@ export function initLyricDeck(quotes) {
   let pool = [];
   let history = [];
   let historyPos = -1;
+  const pluckWave = initLyricWave(waveCanvas);
 
   const refillPool = (excludeIndex = -1) => {
     pool = quotes.map((_, i) => i);
@@ -75,6 +77,7 @@ export function initLyricDeck(quotes) {
     }
 
     textEl.classList.add('is-switching');
+    pluckWave();
     window.setTimeout(apply, 160);
   };
 
@@ -144,6 +147,100 @@ export function initLyricDeck(quotes) {
   }
 
   goNext(false);
+}
+
+/**
+ * Minimal editorial acoustic hairline ribbon for Section 06 Lyric Notebook.
+ * Rests calmly as a clean harmonic line and ripples smoothly once whenever a new lyric plays.
+ */
+function initLyricWave(canvas) {
+  if (!canvas) return () => {};
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0;
+  let h = 0;
+  let phase = 0.6;
+  let energy = 0;
+  let rafId = 0;
+
+  const readColors = () => {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      line: cs.getPropertyValue('--paper-line-strong').trim() || 'rgba(15, 23, 42, 0.16)',
+      accent: cs.getPropertyValue('--paper-accent').trim() || '#1d4ed8'
+    };
+  };
+
+  let colors = readColors();
+
+  const draw = () => {
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+    const midY = h * 0.52;
+    const strands = [
+      { amp: 14 + energy * 34, freq: 0.0042, offset: 0, color: colors.line, alpha: 0.55, width: 1 },
+      { amp: 9 + energy * 24, freq: 0.0061, offset: 1.7, color: colors.accent, alpha: 0.16 + energy * 0.26, width: 1.2 },
+      { amp: 18 + energy * 20, freq: 0.0031, offset: 3.1, color: colors.line, alpha: 0.38, width: 1 }
+    ];
+
+    strands.forEach((s) => {
+      ctx.save();
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 12) {
+        const xn = x / w;
+        const env = Math.sin(xn * Math.PI);
+        const y = midY + Math.sin(x * s.freq + phase + s.offset) * s.amp * env;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = s.color;
+      ctx.globalAlpha = s.alpha;
+      ctx.lineWidth = s.width;
+      ctx.stroke();
+      ctx.restore();
+    });
+  };
+
+  const step = () => {
+    if (energy < 0.005) {
+      energy = 0;
+      rafId = 0;
+      draw();
+      return;
+    }
+    phase += 0.065;
+    energy *= 0.94;
+    draw();
+    rafId = requestAnimationFrame(step);
+  };
+
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = rect.width;
+    h = rect.height;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  };
+
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('themechange', () => {
+    colors = readColors();
+    draw();
+  });
+
+  resize();
+
+  return () => {
+    if (prefersReduced) return;
+    energy = 1;
+    if (!rafId) rafId = requestAnimationFrame(step);
+  };
 }
 
 export async function copyText(text) {
