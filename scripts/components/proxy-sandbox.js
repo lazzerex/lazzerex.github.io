@@ -280,22 +280,26 @@ export function initProxySandbox() {
   }
 
   function drawOscilloscope(w) {
-    const boxW = w < 460 ? 136 : 186;
-    const boxH = 42;
+    const boxW = w < 460 ? 138 : 192;
+    const boxH = 44;
     const x = 16;
     const y = 14;
 
     ctx.save();
-    roundRect(ctx, x, y, boxW, boxH, 6);
     ctx.fillStyle = palette.surface;
-    ctx.fill();
+    ctx.fillRect(x, y, boxW, boxH);
     ctx.strokeStyle = palette.line;
     ctx.lineWidth = 1;
-    ctx.stroke();
+    ctx.strokeRect(x, y, boxW, boxH);
+
+    // Top-left accent corner tick
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(x, y, 2, 10);
+    ctx.fillRect(x, y, 10, 2);
 
     ctx.font = '600 8.5px "IBM Plex Mono", monospace';
     ctx.fillStyle = palette.muted;
-    ctx.fillText('L4 LATENCY WAVE', x + 8, y + 13);
+    ctx.fillText('L4 LATENCY WAVE', x + 9, y + 13);
 
     ctx.fillStyle = state.avgLat > 3.0 ? palette.warn : palette.live;
     ctx.textAlign = 'right';
@@ -305,7 +309,7 @@ export function initProxySandbox() {
     const pts = state.sparkline;
     const sx = x + 8;
     const sw = boxW - 16;
-    const sy = y + 36;
+    const sy = y + 37;
     const sh = 18;
 
     ctx.beginPath();
@@ -454,8 +458,8 @@ export function initProxySandbox() {
     ctx.save();
     ctx.fillStyle = fillColor;
     ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = emphasize ? 1.8 : 1.25;
-    roundRect(ctx, x, y, w, h, 8);
+    ctx.lineWidth = emphasize ? 1.6 : 1.15;
+    roundRect(ctx, x, y, w, h, 2);
     ctx.fill();
 
     if (hazard) {
@@ -472,8 +476,18 @@ export function initProxySandbox() {
       ctx.restore();
     }
 
-    roundRect(ctx, x, y, w, h, 8);
+    roundRect(ctx, x, y, w, h, 2);
     ctx.stroke();
+
+    // Precision architectural corner ticks on central router or active node
+    if (emphasize || strokeColor === palette.live || hazard) {
+      const tk = 6;
+      ctx.fillStyle = strokeColor;
+      ctx.fillRect(x, y, tk, 2);
+      ctx.fillRect(x, y, 2, tk);
+      ctx.fillRect(x + w - tk, y + h - 2, tk, 2);
+      ctx.fillRect(x + w - 2, y + h - tk, 2, tk);
+    }
 
     ctx.fillStyle = palette.ink;
     ctx.font = `600 ${compact ? 9.5 : 10.5}px "IBM Plex Mono", monospace`;
