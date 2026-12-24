@@ -35,7 +35,7 @@ export function initLyricDeck(quotes) {
   let pool = [];
   let history = [];
   let historyPos = -1;
-  const pluckWave = initLyricWave(waveCanvas);
+  const pluckWave = initLyricWave(waveCanvas, sectionEl);
 
   const refillPool = (excludeIndex = -1) => {
     pool = quotes.map((_, i) => i);
@@ -150,10 +150,11 @@ export function initLyricDeck(quotes) {
 }
 
 /**
- * Minimal editorial acoustic hairline ribbon for Section 06 Lyric Notebook.
- * Rests calmly as a clean harmonic line and ripples smoothly once whenever a new lyric plays.
+ * Continuous editorial acoustic hairline ribbon for Section 06 Lyric Notebook.
+ * Flows steadily while visible in the viewport, swells smoothly when lyrics change,
+ * and pauses cleanly offscreen or under reduced motion.
  */
-function initLyricWave(canvas) {
+function initLyricWave(canvas, sectionEl) {
   if (!canvas) return () => {};
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
@@ -163,7 +164,11 @@ function initLyricWave(canvas) {
   let h = 0;
   let phase = 0.6;
   let energy = 0;
+  let visible = false;
   let rafId = 0;
+  let lastTs = 0;
+  let pointerBias = 0.5;
+  let targetBias = 0.5;
 
   const readColors = () => {
     const cs = getComputedStyle(document.documentElement);
@@ -180,9 +185,9 @@ function initLyricWave(canvas) {
     ctx.clearRect(0, 0, w, h);
     const midY = h * 0.52;
     const strands = [
-      { amp: 14 + energy * 34, freq: 0.0042, offset: 0, color: colors.line, alpha: 0.55, width: 1 },
-      { amp: 9 + energy * 24, freq: 0.0061, offset: 1.7, color: colors.accent, alpha: 0.16 + energy * 0.26, width: 1.2 },
-      { amp: 18 + energy * 20, freq: 0.0031, offset: 3.1, color: colors.line, alpha: 0.38, width: 1 }
+      { amp: 15 + energy * 34, freq: 0.0041, speed: 1.0, offset: 0, color: colors.line, alpha: 0.56, width: 1 },
+      { amp: 11 + energy * 26, freq: 0.0058, speed: 1.35, offset: 1.7, color: colors.accent, alpha: 0.2 + energy * 0.28, width: 1.25 },
+      { amp: 19 + energy * 22, freq: 0.0031, speed: 0.72, offset: 3.1, color: colors.line, alpha: 0.4, width: 1 }
     ];
 
     strands.forEach((s) => {
@@ -190,8 +195,12 @@ function initLyricWave(canvas) {
       ctx.beginPath();
       for (let x = 0; x <= w; x += 12) {
         const xn = x / w;
-        const env = Math.sin(xn * Math.PI);
-        const y = midY + Math.sin(x * s.freq + phase + s.offset) * s.amp * env;
+        // Softly bias peak envelope toward pointer while staying balanced across full width
+        const env = Math.sin(xn * Math.PI) * (0.78 + 0.28 * Math.exp(-Math.pow((xn - pointerBias) * 2.6, 2)));
+        const y =
+          midY +
+          Math.sin(x * s.freq + phase * s.speed + s.offset) * s.amp * env +
+          Math.cos(x * s.freq * 0.5 - phase * 0.6 + s.offset) * (4 + energy * 8) * env;
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -203,17 +212,30 @@ function initLyricWave(canvas) {
     });
   };
 
-  const step = () => {
-    if (energy < 0.005) {
-      energy = 0;
+  const step = (ts) => {
+    if (!visible || prefersReduced) {
       rafId = 0;
-      draw();
+      lastTs = 0;
       return;
     }
-    phase += 0.065;
-    energy *= 0.94;
+    const dt = lastTs ? Math.min(40, ts - lastTs) : 16.67;
+    lastTs = ts;
+    const dtNorm = dt / 16.67;
+
+    phase += (0.018 + energy * 0.055) * dtNorm;
+    energy *= Math.pow(0.955, dtNorm);
+    if (energy < 0.001) energy = 0;
+    pointerBias += (targetBias - pointerBias) * 0.05 * dtNorm;
+
     draw();
     rafId = requestAnimationFrame(step);
+  };
+
+  const startLoop = () => {
+    if (!prefersReduced && visible && !rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(step);
+    }
   };
 
   const resize = () => {
@@ -228,6 +250,38 @@ function initLyricWave(canvas) {
     draw();
   };
 
+  const observeTarget = sectionEl || canvas;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        visible = entries[0].isIntersecting;
+        if (visible) {
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+          lastTs = 0;
+        }
+      },
+      { threshold: 0.02 }
+    ).observe(observeTarget);
+  } else {
+    visible = true;
+    startLoop();
+  }
+
+  if (sectionEl) {
+    sectionEl.addEventListener(
+      'pointermove',
+      (e) => {
+        const rect = sectionEl.getBoundingClientRect();
+        if (!rect.width) return;
+        targetBias = Math.min(0.85, Math.max(0.15, (e.clientX - rect.left) / rect.width));
+      },
+      { passive: true }
+    );
+  }
+
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('themechange', () => {
     colors = readColors();
@@ -239,7 +293,7 @@ function initLyricWave(canvas) {
   return () => {
     if (prefersReduced) return;
     energy = 1;
-    if (!rafId) rafId = requestAnimationFrame(step);
+    startLoop();
   };
 }
 
